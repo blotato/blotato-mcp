@@ -105,6 +105,8 @@ Or add the server manually with your client's own command:
 | Hermes Agent | [Install the portable Blotato plugin](#install-in-hermes-agent) for the hosted server and content skills |
 | Cursor | Add the server to `~/.cursor/mcp.json` with a `blotato-api-key` header ([guide](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#cursor)) |
 | VS Code | Add the server to `.vscode/mcp.json` with a `blotato-api-key` header ([guide](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#vs-code)) |
+| JetBrains IDEs (AI Assistant) | In **Settings → Tools → AI Assistant → Model Context Protocol (MCP)**, choose **Add**, then paste a config with the URL `https://mcp.blotato.com/mcp` and a `blotato-api-key` header |
+| Xcode (GitHub Copilot for Xcode) | In Copilot chat, choose **Configure MCP server → Edit Config**, then add the server to `mcp.json` with a `blotato-api-key` header. Needs a GitHub Copilot license |
 | Any other MCP client | Use the server URL `https://mcp.blotato.com/mcp` |
 
 After setup, ask your client to list your connected Blotato accounts. A list of accounts, or an empty list, means the connection works.
@@ -398,6 +400,7 @@ If you hit a bug or limitation, or have a suggestion:
 
 * Check the [MCP FAQs](https://help.blotato.com/start-with-an-ai-agent/mcp/faqs) and the [Blotato help center](https://help.blotato.com).
 * Email [support@blotato.com](mailto:support@blotato.com) for account, billing, or connection issues.
+* Report security issues to [support@blotato.com](mailto:support@blotato.com). See [SECURITY.md](SECURITY.md).
 
 ---
 
