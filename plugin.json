@@ -1,0 +1,40 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "blotato",
+  "version": "1.0.0",
+  "description": "Draft and schedule social media posts, manage comments and DMs, set up comment-to-DM automations, and review post analytics with Blotato.",
+  "author": {
+    "name": "Blotato",
+    "email": "support@blotato.com",
+    "url": "https://www.blotato.com"
+  },
+  "homepage": "https://help.blotato.com/start-with-an-ai-agent/mcp/setup",
+  "repository": "https://github.com/blotato/blotato-mcp",
+  "license": "MIT",
+  "extensions": {
+    "com.nousresearch.hermes": {
+      "servers": {
+        "blotato": {
+          "trust": "untrusted"
+        }
+      }
+    }
+  },
+  "keywords": [
+    "blotato",
+    "social media",
+    "social post",
+    "schedule a post",
+    "schedule this post",
+    "content calendar",
+    "comment-to-dm",
+    "dm automation",
+    "post analytics",
+    "instagram reel",
+    "linkedin post",
+    "facebook post",
+    "youtube short",
+    "tiktok post",
+    "twitter thread"
+  ]
+}
