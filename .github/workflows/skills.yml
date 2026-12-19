@@ -102,8 +102,8 @@ jobs:
           else
             gh release create "$tag" skills.json \
               --target "$GITHUB_SHA" \
-              --title "Skills bundle ${GITHUB_SHA:0:7}" \
-              --notes "Built by the Skills bundle workflow." \
+              --title "Blotato skills ${GITHUB_SHA:0:7}" \
+              --notes "Blotato skills, including: brand-brief, post-grader, viral-hooks, content-coach, and more." \
               --latest
           fi
 
