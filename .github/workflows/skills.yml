@@ -1,0 +1,123 @@
+name: Skills bundle
+
+on:
+  pull_request:
+    paths:
+      - skills/**
+      - scripts/bundle-skills.mjs
+      - .github/workflows/skills.yml
+  push:
+    branches: [main]
+    paths:
+      - skills/**
+      - scripts/bundle-skills.mjs
+      - .github/workflows/skills.yml
+  workflow_dispatch:
+
+concurrency:
+  group: skills-${{ github.ref }}
+
+permissions: {}
+
+jobs:
+  build:
+    name: Build and validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup nodejs
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      # Synced with blotato MCP server
+      - name: Install MCP SDK
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund \
+            @modelcontextprotocol/server@2.6.0 \
+            zod@4.6.7 \
+            @opentelemetry/api@1.9.0
+
+      - name: Build and validate
+        run: node scripts/bundle-skills.mjs skills.json
+
+      - name: Keep bundle for publish
+        uses: actions/upload-artifact@v7
+        with:
+          name: skills
+          path: skills.json
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish release
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Get bundle from build job
+        uses: actions/download-artifact@v8
+        with:
+          name: skills
+
+      - name: Check for a newer release
+        id: guard
+        run: |
+          if ! latest=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name 2> error.txt); then
+            grep -q "HTTP 404" error.txt || { cat error.txt >&2; exit 1; }
+            exit 0
+          fi
+          status=$(gh api "repos/$GH_REPO/compare/$latest...$GITHUB_SHA" --jq .status)
+          if [ "$status" = "behind" ]; then
+            echo "::notice::$latest is newer than this commit, so it stays Latest."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Each commit gets its own release. Latest is marked "Latest".
+      - name: Publish the bundle
+        if: steps.guard.outputs.skip != 'true'
+        run: |
+          tag="skills-$GITHUB_SHA"
+          draft=$(gh release view "$tag" --json isDraft --jq .isDraft 2> /dev/null || true)
+          if [ "$draft" = "true" ]; then
+            # A stopped run left a draft behind. Remove it and start again.
+            gh release delete "$tag" --yes
+          fi
+          if [ "$draft" = "false" ]; then
+            gh release edit "$tag" --latest
+          else
+            gh release create "$tag" skills.json \
+              --target "$GITHUB_SHA" \
+              --title "Skills bundle ${GITHUB_SHA:0:7}" \
+              --notes "Built by the Skills bundle workflow." \
+              --latest
+          fi
+
+      - name: Check public download
+        if: steps.guard.outputs.skip != 'true'
+        run: |
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/latest/download/skills.json"
+          for attempt in 1 2 3 4 5; do
+            if curl --fail --silent --show-error --location --output published.json "$url" &&
+              cmp -s skills.json published.json; then
+              echo "The public download matches the new bundle."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::The public download does not match the new bundle."
+          exit 1
