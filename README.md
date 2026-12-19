@@ -345,6 +345,7 @@ Skills never publish without your approval. When your client can save files, the
 | Tool | Description |
 | --- | --- |
 | `blotato_create_presigned_upload_url` | Get a URL for uploading a local file |
+| `blotato_upload_media` | Upload an image or video from a chat attachment or URL |
 
 > [!NOTE]
 > For every tool's parameters and behavior, see the [Tools reference](https://help.blotato.com/start-with-an-ai-agent/mcp/tools).
