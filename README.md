@@ -107,6 +107,9 @@ Or add the server manually with your client's own command:
 | VS Code | Add the server to `.vscode/mcp.json` with a `blotato-api-key` header ([guide](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#vs-code)) |
 | JetBrains IDEs (AI Assistant) | In **Settings → Tools → AI Assistant → Model Context Protocol (MCP)**, choose **Add**, then paste a config with the URL `https://mcp.blotato.com/mcp` and a `blotato-api-key` header |
 | Xcode (GitHub Copilot for Xcode) | In Copilot chat, choose **Configure MCP server → Edit Config**, then add the server to `mcp.json` with a `blotato-api-key` header. Needs a GitHub Copilot license |
+| Gemini CLI, with content skills | `gemini extensions install https://github.com/blotato/blotato-mcp`, then run `/mcp auth blotato` in a session to sign in |
+| Grok Build, with content skills | In `/plugins`, open the **Marketplace** tab and install **blotato**. Until it's listed there, clone this repository into `~/.grok/plugins/blotato`. Then open `/mcps`, select **blotato** and press `i` to sign in |
+| DeepSeek Harness, with content skills | `dsh plugin --profile web add @blotato/dsh-blotato`, then set your API key as `BLOTATO_API_KEY` ([guide](plugins/dsh-blotato/README.md)) |
 | Any other MCP client | Use the server URL `https://mcp.blotato.com/mcp` |
 
 After setup, ask your client to list your connected Blotato accounts. A list of accounts, or an empty list, means the connection works.
@@ -377,6 +380,20 @@ For clients that don't support OAuth, send your Blotato API key in a header. Use
 
 Keep API keys in your personal client configuration, not in shared project files. See [Authentication](https://help.blotato.com/api-and-mcp-concepts/authentication).
 
+### Network endpoints and credentials
+
+The plugins and configs in this repo point your client at these endpoints only. They add no local server, scripts or analytics.
+
+| Endpoint | Used for |
+| --- | --- |
+| `https://mcp.blotato.com/mcp` | The MCP server (Streamable HTTP). Some clients also send an `x-blotato-client` header with their name |
+| `https://mcp.blotato.com/.well-known/oauth-protected-resource` | OAuth discovery |
+| `https://wxdcgvcmzxbhntwttnkd.supabase.co/auth/v1` | Blotato's authorization server: sign-in, tokens and dynamic client registration |
+| `https://my.blotato.com` | Blotato sign-in, consent and API key pages |
+| Signed HTTPS upload URLs returned by Blotato | Uploading a local file you approve |
+
+Credentials: a Blotato account through OAuth, or a Blotato API key in the `blotato-api-key` header (or `Authorization: Bearer`).
+
 ---
 
 ## Repository contents
@@ -390,6 +407,9 @@ The server itself runs as a hosted service at `mcp.blotato.com` and isn't part o
 | [`mcp.json`](mcp.json) | Portable MCP server config |
 | [`.mcp.json`](.mcp.json) | Native MCP config for clients such as Claude Code |
 | [`.claude-plugin/`](.claude-plugin/) | Claude Code plugin and marketplace manifests |
+| [`gemini-extension.json`](gemini-extension.json), [`GEMINI.md`](GEMINI.md) | Gemini CLI extension manifest and its context file |
+| [`.grok-plugin/`](.grok-plugin/) | Grok Build plugin and marketplace manifests |
+| [`plugins/dsh-blotato/`](plugins/dsh-blotato/) | DeepSeek Harness plugin, published to npm as `@blotato/dsh-blotato` |
 | [`skills/`](skills/) | Content skills for writing, grading, and scheduling posts |
 | [`images/`](images/) | Blotato brand assets |
 
