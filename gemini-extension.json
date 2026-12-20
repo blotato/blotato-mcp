@@ -1,0 +1,15 @@
+{
+  "name": "blotato",
+  "version": "1.0.0",
+  "description": "Blotato offers social media APIs for AI agents to schedule posts, comment-to-DM automations, and analytics. Includes content skills to build a brand brief, write viral hooks and posts, grade and repurpose them, and schedule them.",
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "blotato": {
+      "type": "http",
+      "url": "https://mcp.blotato.com/mcp",
+      "headers": {
+        "x-blotato-client": "gemini-cli"
+      }
+    }
+  }
+}
