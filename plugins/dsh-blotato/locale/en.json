@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Blotato",
+    "description": "Connects the agent to Blotato's hosted MCP server (https://mcp.blotato.com/mcp) so it can list your connected social accounts, publish and schedule posts, reply to comments and DMs, set up comment-to-DM automations and read post analytics. Adds 12 Blotato content skills. Needs a paid Blotato plan and an API key from https://my.blotato.com/settings/api saved as the BLOTATO_API_KEY credential. Publishing, replies and DMs reach real people, and scheduled posts and automations run later without another prompt."
+  }
+}

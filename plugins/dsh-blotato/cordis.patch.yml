@@ -1,0 +1,32 @@
+# Patch layer contributed by the @blotato/dsh-blotato bundle.
+#
+# Two rows:
+#   1. `blotato`      - this package's plugin. Registers Blotato's content skills
+#                       on ctx.skills and logs a warning when the BLOTATO_API_KEY
+#                       credential is missing.
+#   2. `blotato-mcp`  - one @deepseek-ai/dsh-mcp-client instance that connects to
+#                       Blotato's hosted MCP server over Streamable HTTP and
+#                       registers its tools as mcp__blotato__*.
+#
+# The API key is never written here. The mcp-client row resolves
+# ${credential:BLOTATO_API_KEY} through the profile's credentials provider at
+# connect time: the stored credential file, then the launch environment, then
+# the project .env, then $DSH_HOME/.env. Until the key exists, the row waits and
+# registers no tools.
+- insert:
+    - id: blotato
+      name: '@blotato/dsh-blotato'
+      config:
+        skills: true
+    - id: blotato-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      inject: [credentials]
+      config:
+        serverName: blotato
+        transport: streamable-http
+        url: https://mcp.blotato.com/mcp
+        expandTemplates: true
+        headers:
+          blotato-api-key: '${credential:BLOTATO_API_KEY}'
+          x-blotato-client: deepseek-harness
+        failOnStartupError: false
