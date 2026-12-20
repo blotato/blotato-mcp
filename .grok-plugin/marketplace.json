@@ -1,0 +1,26 @@
+{
+  "name": "blotato",
+  "description": "Official Blotato plugin for Grok Build.",
+  "owner": {
+    "name": "Blotato",
+    "email": "support@blotato.com",
+    "url": "https://www.blotato.com"
+  },
+  "plugins": [
+    {
+      "name": "blotato",
+      "description": "Blotato offers social media APIs for AI agents to schedule posts, comment-to-DM automations, and analytics. Includes content skills to build a brand brief, write viral hooks and posts, grade and repurpose them, and schedule them.",
+      "category": "productivity",
+      "source": { "type": "local", "path": "./" },
+      "homepage": "https://help.blotato.com/start-with-an-ai-agent/mcp/setup",
+      "keywords": [
+        "blotato",
+        "blotato mcp",
+        "blotato schedule",
+        "blotato post",
+        "blotato dm automation"
+      ],
+      "domains": ["blotato.com", "my.blotato.com", "help.blotato.com"]
+    }
+  ]
+}
