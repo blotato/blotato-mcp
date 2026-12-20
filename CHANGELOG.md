@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to this project are listed here. Versions match the
+`version` in `server.json` and the entry in the official MCP Registry
+(`com.blotato/mcp`).
+
+## [1.0.2] - 2026-12-19
+
+- Added 12 content skills and a GitHub release that bundles them.
+- Added the shared Blotato plugin for Hermes Agent and Kiro.
+- Documented Telegram, Google Business Profile, JetBrains and Xcode setup.
+- Documented the `blotato_upload_media` tool.
+- Added SECURITY.md with a security contact.
+
+## [1.0.1] - 2026-11-18
+
+- Updated the server description and added the repository link.
+- Documented Discord as a supported platform.
+
+## [1.0.0] - 2026-09-10
+
+- First release in the official MCP Registry.
