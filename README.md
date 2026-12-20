@@ -123,7 +123,7 @@ Your AI client sends tool inputs to `https://mcp.blotato.com/mcp` and receives r
 * Approved uploads can send file bytes to a signed HTTPS storage URL returned by Blotato. Blotato can retrieve URLs you supply and send content to your connected platforms.
 * Publishing, replies and DM automations can reach real people. Scheduled posts and enabled automations may run later without another prompt. Media generation can spend credits.
 * The content skills read material you select and can save `brand-brief.md` in your working folder. They link to Blotato's website, help center and account settings. This repository adds no local server, background service or analytics script.
-* Share only the data a task needs. Review claims, media rights, recipients, timing and costs before approving an action. Hermes Agent asks for approval before write-capable tools run. For comment-to-DM workflows, tell readers what a keyword will trigger, send only the requested follow-up and avoid unsolicited bulk messages.
+* Share only the data a task needs. Review claims, media rights, recipients, timing and costs before approving an action. If your AI client can ask for approval before tools that publish or change anything, keep that on. For comment-to-DM workflows, tell readers what a keyword will trigger, send only the requested follow-up and avoid unsolicited bulk messages.
 
 See the [Blotato privacy policy](https://www.blotato.com/privacy-policy), [terms of service](https://www.blotato.com/terms-of-service) and [security reporting instructions](SECURITY.md). Contact [support@blotato.com](mailto:support@blotato.com) for help.
 
@@ -162,7 +162,7 @@ For more, see [Example prompts](https://help.blotato.com/start-with-an-ai-agent/
 
 ## Content skills
 
-The [`skills/`](skills/) folder holds content skills that teach your AI client how to write, grade, and schedule posts with Blotato. Install the [Claude Code plugin](#quick-start), the [Kiro Power](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#kiro) or the [Hermes Agent plugin](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#hermes) to get them along with the server.
+The [`skills/`](skills/) folder holds content skills that teach your AI client how to write, grade, and schedule posts with Blotato. Install Blotato as a plugin in your AI client (see [Quick start](#quick-start)) to get them along with the server.
 
 | Skill | What it does |
 | --- | --- |
