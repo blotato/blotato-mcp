@@ -103,7 +103,7 @@ Or add the server manually with your client's own command:
 | Codex CLI | `codex mcp add blotato --url https://mcp.blotato.com/mcp`, then `codex mcp login blotato` |
 | Kiro | In **Powers → Add Custom Power → Import power from a repository URL**, paste `https://github.com/blotato/blotato-mcp` to get the MCP server and content skills together ([guide](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#kiro)) |
 | Hermes Agent | `hermes plugins install blotato/blotato-mcp`, then `hermes plugins enable blotato` and `hermes mcp login blotato`, for the server and content skills ([guide](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#hermes)) |
-| Devin CLI | `devin plugins install blotato/blotato-mcp`, then `devin mcp login blotato`, for the server and content skills |
+| Devin CLI | `devin plugins install blotato/blotato-mcp`, then `devin mcp login blotato`, for the server and content skills ([guide](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#devin)) |
 | Cursor | Add the server to `~/.cursor/mcp.json` with a `blotato-api-key` header ([guide](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#cursor)) |
 | VS Code | Add the server to `.vscode/mcp.json` with a `blotato-api-key` header ([guide](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#vs-code)) |
 | JetBrains IDEs (AI Assistant) | In **Settings → Tools → AI Assistant → Model Context Protocol (MCP)**, choose **Add**, then paste a config with the URL `https://mcp.blotato.com/mcp` and a `blotato-api-key` header |
