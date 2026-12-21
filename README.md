@@ -331,7 +331,7 @@ The server itself runs as a hosted service at `mcp.blotato.com` and isn't part o
 | File | Purpose |
 | --- | --- |
 | [`server.json`](server.json) | Entry for the [MCP Registry](https://registry.modelcontextprotocol.io/?q=blotato) (`com.blotato/mcp`) |
-| [`plugin.json`](plugin.json) | Agent Plugins v1 manifest for Kiro and Hermes Agent |
+| [`plugin.json`](plugin.json) | Agent Plugins v1 manifest for clients that support portable plugins |
 | [`mcp.json`](mcp.json) | Portable MCP server config |
 | [`.mcp.json`](.mcp.json) | Native MCP config for clients such as Claude Code |
 | [`.claude-plugin/`](.claude-plugin/) | Claude Code plugin and marketplace manifests |
