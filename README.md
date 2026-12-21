@@ -107,7 +107,7 @@ Or add the server manually with your client's own command:
 | Devin CLI | `devin plugins install blotato/blotato-mcp`, then `devin mcp login blotato`, for the server and content skills ([guide](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#devin)) |
 | Cursor | Add the server to `~/.cursor/mcp.json` with a `blotato-api-key` header ([guide](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#cursor)) |
 | VS Code | Add the server to `.vscode/mcp.json` with a `blotato-api-key` header ([guide](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#vs-code)) |
-| JetBrains IDEs (AI Assistant) | In **Settings → Tools → AI Assistant → Model Context Protocol (MCP)**, choose **Add**, then paste a config with the URL `https://mcp.blotato.com/mcp` and a `blotato-api-key` header |
+| JetBrains IDEs (AI Assistant) | In **Settings → Tools → AI Assistant → Model Context Protocol (MCP)**, choose **Add**, then paste `{ "mcpServers": { "blotato": { "url": "https://mcp.blotato.com/mcp", "headers": { "blotato-api-key": "YOUR_API_KEY" } } } }`. Works in AI Chat's Chat mode. JetBrains says AI Assistant is no longer supported after January 8, 2027, as it moves to Air |
 | Xcode (GitHub Copilot for Xcode) | In Copilot chat, choose **Configure MCP server → Edit Config**, then add the server to `mcp.json` with a `blotato-api-key` header. Needs a GitHub Copilot license |
 | Any other MCP client | Use the server URL `https://mcp.blotato.com/mcp` |
 
