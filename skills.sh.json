@@ -1,0 +1,21 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "Get started",
+      "description": "Start here if you don't know what to post. Captures your brand once for every other skill.",
+      "skills": ["content-coach", "brand-brief"]
+    },
+    {
+      "title": "Write and grade posts",
+      "description": "Write a post for one platform, score it, or turn long content into a week of posts.",
+      "skills": ["viral-hooks", "post-writer", "post-grader", "repurpose"]
+    },
+    {
+      "title": "Schedule and automate",
+      "description": "Schedule approved posts through Blotato and set up your first post on each platform.",
+      "skills": ["post-scheduler", "automate-twitter", "automate-instagram", "automate-facebook", "automate-youtube", "automate-linkedin"]
+    }
+  ]
+}

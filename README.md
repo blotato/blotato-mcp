@@ -27,6 +27,7 @@
 <p align="center">
   <a href="https://claude.ai/directory/blotato"><img src="https://img.shields.io/badge/Claude-Connector_directory-D97757?logo=claude&logoColor=white" alt="Listed in the Claude connector directory"></a>
   <a href="https://chatgpt.com/plugins/plugin_asdk_app_6ad1c468acb88191b46d69457b4f4f86"><img src="https://img.shields.io/badge/ChatGPT-Plugins_directory-10A37F" alt="Listed in the ChatGPT Plugins directory"></a>
+  <a href="https://skills.sh/blotato/blotato-mcp"><img src="https://skills.sh/b/blotato/blotato-mcp" alt="Blotato content skills on skills.sh"></a>
 </p>
 
 <p align="center">
@@ -164,6 +165,14 @@ For more, see [Example prompts](https://help.blotato.com/start-with-an-ai-agent/
 ## Content skills
 
 The [`skills/`](skills/) folder holds content skills that teach your AI client how to write, grade, and schedule posts with Blotato. Install Blotato as a plugin in your AI client (see [Quick start](#quick-start)) to get them along with the server.
+
+To add only the skills to any agent that supports them, use the [skills CLI](https://skills.sh/blotato/blotato-mcp):
+
+```bash
+npx skills add blotato/blotato-mcp
+```
+
+Scheduling and automation skills need the Blotato server connected as well (see [Quick start](#quick-start)). Without it, `post-scheduler` gives you the post to copy and paste.
 
 | Skill | What it does |
 | --- | --- |
