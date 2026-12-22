@@ -346,6 +346,7 @@ The server itself runs as a hosted service at `mcp.blotato.com` and isn't part o
 | [`.mcp.json`](.mcp.json) | Native MCP config for clients such as Claude Code |
 | [`.claude-plugin/`](.claude-plugin/) | Claude Code plugin and marketplace manifests |
 | [`.devin-plugin/`](.devin-plugin/) | Devin plugin manifest |
+| [`.minimax-plugin/`](.minimax-plugin/) and [`blotato.app.json`](blotato.app.json) | MiniMax Code plugin manifest and its Connector reference |
 | [`skills/`](skills/) | Content skills for writing, grading, and scheduling posts |
 | [`images/`](images/) | Blotato brand assets |
 

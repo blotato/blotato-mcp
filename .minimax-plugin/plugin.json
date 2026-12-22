@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "name": "blotato",
+  "version": "1.0.0",
+  "displayName": "Blotato",
+  "description": "Write, schedule and publish social media posts, review analytics, and manage comments and DMs across your connected accounts",
+  "author": "Blotato",
+  "icon": "images/blotato-logo.png",
+  "category": "Business",
+  "exampleQueries": [
+    "Show my connected social accounts",
+    "Write a LinkedIn post about our product launch and schedule it for tomorrow at 9am",
+    "How did my last Bluesky posts perform?"
+  ],
+  "apps": ["blotato.app.json"],
+  "mcpServers": [],
+  "skills": [
+    "skills/automate-facebook/SKILL.md",
+    "skills/automate-instagram/SKILL.md",
+    "skills/automate-linkedin/SKILL.md",
+    "skills/automate-twitter/SKILL.md",
+    "skills/automate-youtube/SKILL.md",
+    "skills/brand-brief/SKILL.md",
+    "skills/content-coach/SKILL.md",
+    "skills/post-grader/SKILL.md",
+    "skills/post-scheduler/SKILL.md",
+    "skills/post-writer/SKILL.md",
+    "skills/repurpose/SKILL.md",
+    "skills/viral-hooks/SKILL.md"
+  ]
+}
