@@ -108,6 +108,7 @@ Or add the server manually with your client's own command:
 | VS Code | Add the server to `.vscode/mcp.json` with a `blotato-api-key` header ([guide](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#vs-code)) |
 | JetBrains IDEs (AI Assistant) | In **Settings → Tools → AI Assistant → Model Context Protocol (MCP)**, choose **Add**, then paste a config with the URL `https://mcp.blotato.com/mcp` and a `blotato-api-key` header |
 | Xcode (GitHub Copilot for Xcode) | In Copilot chat, choose **Configure MCP server → Edit Config**, then add the server to `mcp.json` with a `blotato-api-key` header. Needs a GitHub Copilot license |
+| LobeHub | Go to **Marketplace → MCP servers**, search for **Blotato** and sign in. To use an API key, add a custom connector with the server URL and the **API key** auth type, not a custom header ([guide](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#lobehub)) |
 | Any other MCP client | Use the server URL `https://mcp.blotato.com/mcp` |
 
 After setup, ask your client to list your connected Blotato accounts. A list of accounts, or an empty list, means the connection works.

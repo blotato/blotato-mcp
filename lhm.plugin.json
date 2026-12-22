@@ -1,0 +1,2506 @@
+{
+  "identifier": "blotato-blotato-mcp",
+  "name": "Blotato",
+  "version": "1.0.2",
+  "description": "Blotato offers social media APIs for AI agents to schedule posts, comment-to-DM automations, unlimited whitelabeling, AI images and videos, and analytics.",
+  "author": "Blotato",
+  "authorUrl": "https://github.com/blotato",
+  "homepage": "https://www.blotato.com",
+  "icon": "https://my.blotato.com/manatee-logo.png",
+  "category": "social",
+  "tags": [
+    "marketing",
+    "social media scheduler",
+    "social media API",
+    "social media MCP",
+    "instagram DM automation",
+    "facebook DM automation",
+    "comment to DM"
+  ],
+  "cloudEndpoint": "https://mcp.blotato.com/mcp",
+  "deploymentOptions": [
+    {
+      "connection": {
+        "type": "http",
+        "url": "https://mcp.blotato.com/mcp"
+      },
+      "description": "Hosted by Blotato, nothing to install. Connect to the URL and sign in to your Blotato account with OAuth. To use an API key in LobeHub instead, add a custom MCP server with the URL and the API key auth type. Other clients can send the key in the blotato-api-key header.",
+      "installationMethod": "none",
+      "isRecommended": true,
+      "oauth": {
+        "type": "public",
+        "dynamicClientRegistration": true,
+        "pkce": "S256",
+        "scopes": [
+          "email",
+          "offline_access"
+        ],
+        "protectedResourceMetadataUrl": "https://mcp.blotato.com/.well-known/oauth-protected-resource"
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "blotato_get_user",
+      "title": "Get User Profile",
+      "description": "Get the current authenticated Blotato user. Returns the user's id, subscription status, and subscription plan. Use this to verify the API key is valid and the subscription is active before performing other operations. For connected social accounts, use blotato_list_accounts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "Get User Profile",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "blotato_list_accounts",
+      "title": "List Connected Accounts",
+      "description": "List all social media accounts connected to the user's Blotato workspace. Returns each account's id, platform, display name, username, subaccounts (Facebook Pages, LinkedIn Company Pages, YouTube Playlists, Slack channels, Discord channels, Google Business locations), and the platform-specific required fields needed when creating a post. A Telegram account is a single channel or group and needs no extra fields.\n\nYou MUST call this before blotato_create_post to get the correct accountId and understand what each platform requires. For example, Facebook requires a pageId (returned as a subaccount), TikTok requires privacyLevel and several boolean flags, Pinterest requires a boardId, YouTube requires a title and privacyStatus, Slack and Discord require a channelId (returned as a subaccount), and Google Business requires a locationId (returned as a subaccount).\n\nSupports: Twitter, Facebook, Instagram, LinkedIn, TikTok, Pinterest, Threads, Bluesky, YouTube, Slack, Discord, Google Business, and Telegram. Optionally filter by platform to narrow results.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "platform": {
+            "type": "string",
+            "description": "Optional platform filter: twitter, facebook, instagram, linkedin, tiktok, pinterest, threads, bluesky, youtube, slack, discord, googlebusiness, telegram"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "List Connected Accounts",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "blotato_list_pinterest_boards",
+      "title": "List Pinterest Boards",
+      "description": "List the boards owned by a connected Pinterest account. Each entry has an id and name. Use the id as the boardId required by blotato_create_post when publishing to Pinterest.\n\nCall blotato_list_accounts first to get the Pinterest accountId, then pass it here.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "Blotato Pinterest account id (the id field for a pinterest entry returned by blotato_list_accounts)"
+          }
+        },
+        "required": [
+          "accountId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "List Pinterest Boards",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "blotato_create_automation",
+      "title": "Create DM Automation",
+      "description": "Create an Instagram/Facebook DM automation: when any of its triggers fires it sends one DM (text + up to 3 link buttons). It starts as an inactive draft unless isActive is true.\n\nSetting isActive to true starts listening immediately. Matching events can send DMs to contacts on Instagram/Facebook, reply publicly to the comments that trigger it, and call the configured webhook without another tool call.\n\nA flow may have up to one comment-received and one message-received start trigger; any one of them firing starts a single run. Pass them in triggers.\n\nTo go live a flow needs: at least one active trigger; a non-empty dmMessage (1-640 characters); at most 3 buttons, each with a title of at most 20 characters and, for url buttons, a valid http(s) url; and, if commentReply is on, reply texts that are not blank, fit the platform's comment length, and use no variable other than {{mention}}.\n\nPass openingDm to start a run triggered by a comment with a short DM and a button, sent as the private reply to the comment; the follow gate, email gate and DM go out after the contact taps the button (or sends a message that starts or ends with its title). Runs started by a DM skip it. A contact who never taps expires after 30 days.\n\nPass followUp to send one more DM delayMinutes after the DM, unless the contact wrote or tapped anything in the chat since. An automation with a comment trigger and a followUp needs an openingDm to go live: only the contact's tap opens the chat window after a private reply.\n\nPass followGate (Instagram only) to hold the DM back until the contact follows the account: they get the gate message and are paused until they've followed. A contact who neither taps the button nor replies expires after 30 days. A non-Instagram automation carrying one cannot go live.\n\nPass emailGate to ask for an email address first: contacts with an email already on file skip the gate, everyone else gets the gate message and blotato waits for their reply. A reply with no email address in it re-sends the gate message; once one is found it is saved to the contact and the DM goes out. A contact who never replies expires after 72 hours.\n\nPass webhook to call your own endpoint once the DM has been sent. Every method except GET shares the contact's email address and follower status with that endpoint in a JSON body: {\"email\": \"them@example.com\", \"isFollower\": true}, each null when unknown. GET carries no body. The url must resolve to a public address - private, loopback and link-local addresses are rejected.\n\nA run started by a comment also replies publicly to that comment, right after the first DM it sends. This is on by default with these texts, one picked at random: \"Sent to your DMs! Check Message Requests (top right) and tap Accept 📬\", \"Sent! 📩 Two spots to check: your inbox, and Message Requests (sometimes Hidden Requests too)\", \"Sent! 🙂 Not in your inbox? Check Message Requests and tap Accept\". Pass commentReply to set your own texts, or null to turn it off. Runs started by a DM do not reply publicly. If the public reply fails, the run fails and no further DMs are sent.\n\nProvide the account (from blotato_list_accounts; automations require a facebook or instagram account; for facebook also pass the pageId from the account's subaccounts).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "Account id from blotato_list_accounts"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "facebook",
+              "instagram"
+            ],
+            "description": "Account platform."
+          },
+          "pageId": {
+            "type": "string",
+            "description": "Facebook page id (from the account subaccounts). Required for facebook, omit for instagram."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Automation name."
+          },
+          "triggers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "comment-received",
+                    "message-received"
+                  ],
+                  "description": "comment-received = fire on a top-level comment (replies to comments are ignored); message-received = fire on a DM."
+                },
+                "postId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Comment triggers only: the Blotato id of a post/reel published through Blotato on the same account, from blotato_list_posts (items whose state.type is \"published\"). Not the Instagram or Facebook post id, not the postSubmissionId from blotato_create_post, and not the id of a scheduled post: it gets a new id once published. Omit/null to match comments on any post."
+                },
+                "keywords": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Only fire when the comment/DM matches one of these keywords as set by matchMode, ignoring case and accents. Omit/empty to match anything. When the user gives a keyword, offer to add its plural and common misspellings as separate keywords (e.g. \"guide\", \"guides\", \"giude\"): starts_or_ends_with and exact do not match them otherwise."
+                },
+                "matchMode": {
+                  "type": "string",
+                  "enum": [
+                    "starts_or_ends_with",
+                    "exact",
+                    "contains"
+                  ],
+                  "description": "How keywords match; ignored when keywords is empty. Omit it unless the user asks for a matching rule: a new trigger gets starts_or_ends_with, an updated one keeps its mode. starts_or_ends_with = the comment/DM starts or ends with a keyword as a whole word (\"send me the guide\" matches, \"guidebook\" does not). exact = the comment/DM is only a keyword; use it when the user says only or exactly. Both ignore punctuation, emoji and @mentions around the keyword. contains = the keyword appears anywhere, even inside a word; with contains, \"@\" fires on every comment that tags someone."
+                },
+                "isActive": {
+                  "type": "boolean",
+                  "description": "Whether this trigger is listening (default true). At least one trigger must be active."
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 2,
+            "description": "The start triggers: at most one comment-received and one message-received, and at least one must be active. Any one firing starts a single run."
+          },
+          "dmMessage": {
+            "type": "string",
+            "description": "The DM text sent back when the flow fires."
+          },
+          "buttons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "url",
+                  "description": "A link button."
+                },
+                "title": {
+                  "type": "string",
+                  "description": "Button label (max 20 characters)."
+                },
+                "url": {
+                  "type": "string",
+                  "description": "https URL the button opens when tapped."
+                }
+              },
+              "required": [
+                "type",
+                "title"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Up to 3 link buttons attached to the DM (default none)."
+          },
+          "openingDm": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string",
+                "description": "The DM sent as the private reply to the triggering comment (1-640 characters). Tell the contact to tap the button, or type its title on desktop where buttons are not shown."
+              },
+              "buttonTitle": {
+                "type": "string",
+                "description": "Label on the button the contact taps to get the rest (max 20 characters, default \"SEND\")."
+              }
+            },
+            "required": [
+              "message"
+            ],
+            "additionalProperties": false,
+            "description": "Send a short DM with a button first, as the private reply to the triggering comment (omit for none)."
+          },
+          "followUp": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string",
+                "description": "The follow-up DM text (1-640 characters)."
+              },
+              "delayMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1380,
+                "description": "Minutes to wait after the main DM (1-1380). Instagram and Facebook only allow messages within 24 hours of the contact's last message."
+              }
+            },
+            "required": [
+              "message",
+              "delayMinutes"
+            ],
+            "additionalProperties": false,
+            "description": "Send one more DM after a delay if the contact has not replied (omit for none)."
+          },
+          "followGate": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string",
+                "description": "The DM asking the contact to follow (1-640 characters). Sent instead of the main DM until they follow."
+              },
+              "buttonTitle": {
+                "type": "string",
+                "description": "Label on the button they tap once they have followed (max 20 characters, default \"I'm following\")."
+              }
+            },
+            "required": [
+              "message"
+            ],
+            "additionalProperties": false,
+            "description": "Instagram only: gate the DM behind following the account (omit for no gate)."
+          },
+          "emailGate": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string",
+                "description": "The DM asking the contact for their email address (1-640 characters). Sent before the main DM."
+              }
+            },
+            "required": [
+              "message"
+            ],
+            "additionalProperties": false,
+            "description": "Ask the contact for their email address before sending the DM (omit for no gate)."
+          },
+          "webhook": {
+            "type": "object",
+            "properties": {
+              "method": {
+                "type": "string",
+                "enum": [
+                  "DELETE",
+                  "GET",
+                  "PATCH",
+                  "POST",
+                  "PUT"
+                ],
+                "description": "HTTP method used to call the url."
+              },
+              "url": {
+                "type": "string",
+                "description": "Publicly reachable http(s) endpoint blotato calls (max 2048 characters)."
+              },
+              "headers": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Extra headers sent with the request."
+              }
+            },
+            "required": [
+              "method",
+              "url"
+            ],
+            "additionalProperties": false,
+            "description": "Call your own endpoint once the DM has been sent (omit for none)."
+          },
+          "commentReply": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "variants": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "text": {
+                          "type": "string",
+                          "pattern": "\\S"
+                        }
+                      },
+                      "required": [
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 3,
+                    "maxItems": 6,
+                    "description": "Public reply variants (3-6), each { text }; one is picked at random for each comment. Each is capped at the platform's comment length (Instagram 2200, Facebook 8000 characters). Put {{mention}} anywhere in a text to tag the commenter: @username on Instagram, left out when Blotato has no username for them; a profile link on Facebook."
+                  }
+                },
+                "required": [
+                  "variants"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Public reply to the triggering comment (omit for the default reply, null to turn it off)."
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Make the automation live immediately (default false: created as an inactive draft)."
+          }
+        },
+        "required": [
+          "accountId",
+          "platform",
+          "name",
+          "dmMessage"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Create DM Automation",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "blotato_list_automations",
+      "title": "List DM Automations",
+      "description": "List the current user's DM automations, ordered by creation time (most recent first). Each automation includes `stats`: run counts (triggered, completed, failed) over the last 24 hours and `lastRunAt`. Supports cursor-based pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 250,
+            "description": "Maximum number of DM automations to return (1 to 250, default 50)"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque cursor returned by a previous call. Pass it to fetch the next page."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "List DM Automations",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "blotato_list_automation_runs",
+      "title": "List DM Automation Runs",
+      "description": "List the execution runs of one DM automation, ordered by start time (most recent first). Supports cursor-based pagination.\n\nA run is one execution of the automation. It records the associated contact, its status, and if it failed, the error. A run expires when the contact never replies within the waiting window, and is superseded when a newer run starts waiting on the same contact's input. Use it to check whether an automation is firing and why a reply did not go out.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "automationId": {
+            "type": "string",
+            "description": "Automation id from blotato_list_automations"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 250,
+            "description": "Maximum number of runs to return (1 to 250, default 50)"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque cursor returned by a previous call. Pass it to fetch the next page."
+          },
+          "status": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "completed",
+                "expired",
+                "failed",
+                "running",
+                "superseded",
+                "waiting"
+              ]
+            },
+            "description": "Filter runs by status. Pass multiple values to include any of them."
+          },
+          "since": {
+            "type": "string",
+            "description": "Only return runs that have had some kind of activity at or after this ISO 8601 timestamp."
+          }
+        },
+        "required": [
+          "automationId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "List DM Automation Runs",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "blotato_list_automation_logs",
+      "title": "List DM Automation Logs",
+      "description": "List the execution logs written as a DM automation's runs advance, ordered by creation time (most recent first). Supports cursor-based pagination.\n\nEach log line has a level (info, warning, error), a message describing the step, the id of the run it belongs to, and a context object with step-specific details.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "automationId": {
+            "type": "string",
+            "description": "Automation id from blotato_list_automations"
+          },
+          "flowRunId": {
+            "type": "string",
+            "description": "Filters logs to the specified run. Grab from blotato_list_automation_runs."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 250,
+            "description": "Maximum number of logs to return (1 to 250, default 50)"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque cursor returned by a previous call. Pass it to fetch the next page."
+          }
+        },
+        "required": [
+          "automationId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "List DM Automation Logs",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "blotato_get_automation_analytics",
+      "title": "Get DM Automation Analytics",
+      "description": "Get analytics for a single DM automation.\n\n`triggered` is the total number of runs that have started; `completed` is the number that finished successfully; `failed` is the number that failed; and `issues` is the number that failed in the last 7 days.\n\n`completed` plus `failed` can be less than `triggered`, because runs that are still in flight, or that expired while waiting on the contact, do not count towards either outcome. `issues` is a recent subset of `failed` rather than a fourth outcome, so do not add it to the others.\n\nUse it for a quick health check on an automation before digging into individual runs with blotato_list_automation_runs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "automationId": {
+            "type": "string",
+            "description": "Automation id from blotato_list_automations"
+          }
+        },
+        "required": [
+          "automationId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Get DM Automation Analytics",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "blotato_update_automation",
+      "title": "Update DM Automation",
+      "description": "Update a DM automation. Any of name, triggers, dmMessage, buttons, openingDm, followGate, emailGate, webhook, followUp, or commentReply you pass replaces that field; omitted fields are left unchanged.\n\nPass null to openingDm, followGate, emailGate, webhook, followUp, and/or commentReply to remove those fields. To remove all buttons, pass buttons: []. To remove all triggers, pass triggers: [] subject to the active-flow requirements below. name and dmMessage must be strings; triggers and buttons must be arrays, not null.\n\nOmitting isActive keeps the automation in its current state. Content changes to an ACTIVE automation are published immediately — they go live as soon as the update succeeds. Changes to an inactive one are saved as a draft until you pass isActive true.\n\nAn active automation can send DMs to contacts on Instagram/Facebook, reply publicly to the comments that trigger it, and call its configured webhook on matching events without another tool call. Every webhook method except GET shares the contact's email address and follower status with the configured endpoint in a JSON body (each null when unknown); GET carries no body.\n\nTo go live a flow needs: at least one active trigger; a non-empty dmMessage (1-640 characters); at most 3 buttons, each with a title of at most 20 characters and, for url buttons, a valid http(s) url; and, if commentReply is on, reply texts that are not blank, fit the platform's comment length, and use no variable other than {{mention}}.\n\nTo remove every trigger from an active automation, pass an empty triggers array and set isActive to false on the flow in the same call: an active automation must have at least one trigger, so clearing them on its own is rejected. To remove a single trigger, send a new triggers array with the specific trigger removed. To pause or resume a trigger without any other changes to the flow, use blotato_update_automation_trigger.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "automationId": {
+            "type": "string",
+            "description": "Automation id from blotato_list_automations"
+          },
+          "name": {
+            "type": "string",
+            "description": "New automation name."
+          },
+          "triggers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "comment-received",
+                    "message-received"
+                  ],
+                  "description": "comment-received = fire on a top-level comment (replies to comments are ignored); message-received = fire on a DM."
+                },
+                "postId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Comment triggers only: the Blotato id of a post/reel published through Blotato on the same account, from blotato_list_posts (items whose state.type is \"published\"). Not the Instagram or Facebook post id, not the postSubmissionId from blotato_create_post, and not the id of a scheduled post: it gets a new id once published. Omit/null to match comments on any post."
+                },
+                "keywords": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Only fire when the comment/DM matches one of these keywords as set by matchMode, ignoring case and accents. Omit/empty to match anything. When the user gives a keyword, offer to add its plural and common misspellings as separate keywords (e.g. \"guide\", \"guides\", \"giude\"): starts_or_ends_with and exact do not match them otherwise."
+                },
+                "matchMode": {
+                  "type": "string",
+                  "enum": [
+                    "starts_or_ends_with",
+                    "exact",
+                    "contains"
+                  ],
+                  "description": "How keywords match; ignored when keywords is empty. Omit it unless the user asks for a matching rule: a new trigger gets starts_or_ends_with, an updated one keeps its mode. starts_or_ends_with = the comment/DM starts or ends with a keyword as a whole word (\"send me the guide\" matches, \"guidebook\" does not). exact = the comment/DM is only a keyword; use it when the user says only or exactly. Both ignore punctuation, emoji and @mentions around the keyword. contains = the keyword appears anywhere, even inside a word; with contains, \"@\" fires on every comment that tags someone."
+                },
+                "isActive": {
+                  "type": "boolean",
+                  "description": "Whether this trigger is listening (default true). At least one trigger must be active."
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 2,
+            "description": "Replace the entire trigger set (max 2, at most one per type, at least one active; [] removes all, but can only be applied if the automation itself is not active). Omit to leave unchanged."
+          },
+          "dmMessage": {
+            "type": "string",
+            "description": "Replace the DM text (omit to leave unchanged)."
+          },
+          "buttons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "url",
+                  "description": "A link button."
+                },
+                "title": {
+                  "type": "string",
+                  "description": "Button label (max 20 characters)."
+                },
+                "url": {
+                  "type": "string",
+                  "description": "https URL the button opens when tapped."
+                }
+              },
+              "required": [
+                "type",
+                "title"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Replace the DM link buttons. Pass [] to remove all buttons (omit to leave unchanged)."
+          },
+          "openingDm": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string",
+                    "description": "The DM sent as the private reply to the triggering comment (1-640 characters). Tell the contact to tap the button, or type its title on desktop where buttons are not shown."
+                  },
+                  "buttonTitle": {
+                    "type": "string",
+                    "description": "Label on the button the contact taps to get the rest (max 20 characters, default \"SEND\")."
+                  }
+                },
+                "required": [
+                  "message"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Replace the Opening DM. Pass null to remove it (omit to leave unchanged)."
+          },
+          "followUp": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string",
+                    "description": "The follow-up DM text (1-640 characters)."
+                  },
+                  "delayMinutes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1380,
+                    "description": "Minutes to wait after the main DM (1-1380). Instagram and Facebook only allow messages within 24 hours of the contact's last message."
+                  }
+                },
+                "required": [
+                  "message",
+                  "delayMinutes"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Replace the follow-up. Pass null to remove it (omit to leave unchanged). With a comment trigger it needs an openingDm to go live."
+          },
+          "followGate": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string",
+                    "description": "The DM asking the contact to follow (1-640 characters). Sent instead of the main DM until they follow."
+                  },
+                  "buttonTitle": {
+                    "type": "string",
+                    "description": "Label on the button they tap once they have followed (max 20 characters, default \"I'm following\")."
+                  }
+                },
+                "required": [
+                  "message"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Instagram only: replace the follow gate. Pass null to remove it (omit to leave unchanged)."
+          },
+          "emailGate": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string",
+                    "description": "The DM asking the contact for their email address (1-640 characters). Sent before the main DM."
+                  }
+                },
+                "required": [
+                  "message"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Replace the email gate. Pass null to remove it (omit to leave unchanged)."
+          },
+          "webhook": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "DELETE",
+                      "GET",
+                      "PATCH",
+                      "POST",
+                      "PUT"
+                    ],
+                    "description": "HTTP method used to call the url."
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "Publicly reachable http(s) endpoint blotato calls (max 2048 characters)."
+                  },
+                  "headers": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "Extra headers sent with the request."
+                  }
+                },
+                "required": [
+                  "method",
+                  "url"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Replace the webhook. Pass null to remove it (omit to leave unchanged)."
+          },
+          "commentReply": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "variants": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "text": {
+                          "type": "string",
+                          "pattern": "\\S"
+                        }
+                      },
+                      "required": [
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 3,
+                    "maxItems": 6,
+                    "description": "Public reply variants (3-6), each { text }; one is picked at random for each comment. Each is capped at the platform's comment length (Instagram 2200, Facebook 8000 characters). Put {{mention}} anywhere in a text to tag the commenter: @username on Instagram, left out when Blotato has no username for them; a profile link on Facebook."
+                  }
+                },
+                "required": [
+                  "variants"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Replace the public reply to the triggering comment. Pass null to turn it off (omit to leave unchanged)."
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "true: publish the current content and start listening. false: move to draft so it stops firing. Omit to keep the current state."
+          }
+        },
+        "required": [
+          "automationId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Update DM Automation",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "blotato_update_automation_trigger",
+      "title": "Update DM Automation Trigger",
+      "description": "Turn one trigger of a DM automation on or off. It takes effect immediately on an active automation. At least one trigger for a flow must stay active if the flow is active.\n\nEnabling a trigger on an inactive automation does not activate the automation. On an active automation, matching events can send the configured DMs to contacts on Instagram/Facebook, reply publicly to the comments that trigger it, and call its configured webhook without another tool call. Every webhook method except GET shares the contact's email address and follower status with the configured endpoint in a JSON body (each null when unknown); GET carries no body.\n\nTrigger IDs are subject to change whenever a flow is updated. Always use the trigger IDs as provided by blotato_update_automation, or re-list using blotato_list_automations to get the latest IDs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "automationId": {
+            "type": "string",
+            "description": "ID of the automation flow, as provided by blotato_list_automations"
+          },
+          "triggerId": {
+            "type": "string",
+            "description": "ID of the automation flow's trigger to update."
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "true to turn the trigger on, false to turn it off."
+          }
+        },
+        "required": [
+          "automationId",
+          "triggerId",
+          "isActive"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Update DM Automation Trigger",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "blotato_delete_automation",
+      "title": "Delete DM Automation",
+      "description": "Delete a DM automation. The automation is deactivated and will no longer start new runs. Runs already in progress are not cancelled and may continue to run until complete.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "automationId": {
+            "type": "string",
+            "description": "Automation id from blotato_list_automations"
+          }
+        },
+        "required": [
+          "automationId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Delete DM Automation",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "blotato_list_comments",
+      "title": "List Comments",
+      "description": "List comments that were left on the user's published posts, ordered by creation time (most recent first).\n\nComments may have been left by the user's audience or by the user themselves. If a comment's isAuthor flag is true, the comment was authored by the user; if false, the comment was received from a contact. The author object carries what the platform told us about the commenter: author.username (Instagram) or author.name (Facebook). For the user's own comments it carries the connected Instagram username or Facebook Page name once the comment is posted; both are null when the author's profile is unknown.\n\nSupports cursor-based pagination and optional filters by platform, account, and published post. Pass the returned cursor back as the cursor argument to fetch the next page. When the response omits a cursor, you have reached the end of the list.\n\nComments support one level of threading: a comment whose parentCommentId is set is a reply to that comment. Pass parentCommentId to list the direct replies to a single comment.\n\nEach comment has a status: posted, queued, processing, failed, or deleted.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 250,
+            "description": "Maximum number of comments to return (1 to 250, default 50)"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque cursor returned by a previous call. Pass it to fetch the next page."
+          },
+          "platform": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "instagram",
+                "facebook"
+              ]
+            },
+            "description": "Filter comments by platform (instagram or facebook). Pass multiple values to include any of them."
+          },
+          "accountId": {
+            "type": "string",
+            "description": "Filter to comments belonging to a single account."
+          },
+          "postId": {
+            "type": "string",
+            "description": "Filter to comments on a single Blotato-published post. Accepts either the published post ID (from blotato_list_posts) or the post submission ID when the post was published (from blotato_create_post)."
+          },
+          "parentCommentId": {
+            "type": "string",
+            "description": "Filter to direct replies to a single comment (from blotato_list_comments)."
+          },
+          "since": {
+            "type": "string",
+            "description": "Only include comments created on or after this ISO 8601 timestamp."
+          },
+          "until": {
+            "type": "string",
+            "description": "Only include comments created on or before this ISO 8601 timestamp."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "List Comments",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "blotato_get_comment",
+      "title": "Get Comment",
+      "description": "Get a single comment by its Blotato ID. The comment may have been left by the user's audience on one of their posts, or by the user themselves. If a comment's isAuthor flag is true, the comment was authored by the user; if false, the comment was received from a contact. The author object carries what the platform told us about the commenter: author.username (Instagram) or author.name (Facebook). For the user's own comments it carries the connected Instagram username or Facebook Page name once the comment is posted; both are null when the author's profile is unknown.\n      \nThe comment includes a status (posted, queued, processing, failed, or deleted) and, when failed, an errorMessage.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "commentId": {
+            "type": "string",
+            "description": "Blotato id of the comment (from blotato_list_comments)."
+          }
+        },
+        "required": [
+          "commentId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Get Comment",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "blotato_post_comment",
+      "title": "Post Comment",
+      "description": "Post a comment on one of the user's published posts (Instagram and Facebook), or a threaded reply to an existing comment on that post when parentCommentId is provided.\n\nIMPORTANT: postId is the Blotato id of a published post. Get it from blotato_list_posts (items whose state.type is \"published\") or from the postId field of a blotato_list_comments result.\n\nThe comment is queued and posted asynchronously; it is returned immediately with status \"queued\". Use blotato_get_comment to check whether it became \"posted\" or \"failed\".",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "postId": {
+            "type": "string",
+            "description": "Blotato id of the published post to comment on (from blotato_list_posts)."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000,
+            "description": "Plain-text comment body."
+          },
+          "parentCommentId": {
+            "type": "string",
+            "description": "Blotato id of the comment to reply to (from blotato_list_comments). Must be a top-level comment with status posted on the same post; replies to replies are not supported."
+          }
+        },
+        "required": [
+          "postId",
+          "text"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Post Comment",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "blotato_get_credits",
+      "title": "Get Credit Balance",
+      "description": "Get the authenticated Blotato account's remaining credit balance and account email. Use this when the user asks how many Blotato credits they have or which account the balance belongs to.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "Get Credit Balance",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "blotato_upload_media",
+      "title": "Upload Media",
+      "description": "Upload an image or video to Blotato from a chat attachment or a publicly accessible URL. Returns a Blotato media URL for the mediaUrls field of blotato_create_post.\n\nChoose the upload method:\n- If you can read the file bytes and upload them with an HTTP PUT request, prefer blotato_create_presigned_upload_url, including for chat attachments.\n- Otherwise, use this tool for a chat attachment that the user is trying to post.\n- Use this tool to copy media from a temporary or expiring URL, such as an AWS presigned URL. The copy finishes after this tool returns, so the URL must stay accessible for a few minutes.\n- If the media already has a public URL that stays accessible until the post is published, pass it directly to blotato_create_post instead.\n\nPass exactly one of:\n- file: a chat attachment the user wants uploaded to Blotato\n- url: a publicly accessible image or video URL\n\nUpload one file per call. For a carousel, call this tool once per image. This tool cannot read local filesystem paths.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "object",
+            "properties": {
+              "download_url": {
+                "type": "string"
+              },
+              "file_id": {
+                "type": "string"
+              },
+              "mime_type": {
+                "type": "string"
+              },
+              "file_name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "download_url",
+              "file_id"
+            ],
+            "additionalProperties": false,
+            "description": "A chat attachment, when the app you're running in passes it as a file object with a download_url."
+          },
+          "url": {
+            "type": "string",
+            "description": "A publicly accessible image or video URL."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Upload Media",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "blotato_create_presigned_upload_url",
+      "title": "Create Upload URL",
+      "description": "Create a presigned URL for uploading a local file or chat attachment.\n\nUse this tool ONLY when:\n- The user provides a local file or a chat attachment (not a public URL)\n- You can read the file bytes and upload them directly with an HTTP PUT request\n- You need to upload that file before creating a post\n\nIf direct upload is unavailable for the chat attachment the user is trying to post, use blotato_upload_media instead.\n\nWorkflow:\n1. Call this tool to get:\n   - presignedUrl (for uploading)\n   - publicUrl (for later use)\n\n2. Upload the file to presignedUrl using an HTTP PUT request.\n   - Use curl or any available HTTP client in the environment\n   - The request body MUST be the raw file bytes\n   - Do NOT send JSON or multipart/form data\n\n   Example:\n   curl -X PUT \"<presignedUrl>\" --data-binary \"@<local_file_path>\"\n\n3. After upload succeeds, use publicUrl when calling blotato_create_post (mediaUrls field)\n\nImportant:\n- Do NOT try to send the file directly to blotato_create_post\n- Do NOT use this tool for publicly accessible URLs\n- The upload step is REQUIRED before the local file can be used",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "filename": {
+            "type": "string",
+            "description": "The filename including extension, used to determine content type (e.g. \"photo.jpg\", \"video.mp4\")"
+          }
+        },
+        "required": [
+          "filename"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Create Upload URL",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "blotato_list_conversations",
+      "title": "List Conversations",
+      "description": "List the user's direct-message conversations across connected social accounts, ordered by most recent activity. Supports cursor-based pagination and optional filters by platform and account.\n\nPass the returned cursor back as the cursor argument to fetch the next page. When the response omits a cursor, you have reached the end of the list.\n\nEach conversation includes its participants. To reply, get the other party's id from a message in the thread (blotato_list_messages) — an incoming message's senderId or an outgoing message's recipientId — and pass it as recipientId to blotato_send_message.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 250,
+            "description": "Maximum number of conversations to return (1 to 250, default 50)"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque cursor returned by a previous call. Pass it to fetch the next page."
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "instagram",
+              "facebook"
+            ],
+            "description": "Filter conversations to a single platform."
+          },
+          "accountId": {
+            "type": "string",
+            "description": "Filter to conversations belonging to a single account."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "List Conversations",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "blotato_get_conversation",
+      "title": "Get Conversation",
+      "description": "Get a single direct-message conversation by id, including participant metadata. Get the conversationId from blotato_list_conversations.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "description": "Conversation ID from blotato_list_conversations"
+          }
+        },
+        "required": [
+          "conversationId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Get Conversation",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "blotato_list_messages",
+      "title": "List Messages",
+      "description": "List the user's direct messages, ordered by creation time (most recent first). Pass conversationId to list all messages in a given conversation. Supports cursor-based pagination and optional filters by platform and account.\n\nPass the returned cursor back as the cursor argument to fetch the next page. When the response omits a cursor, you have reached the end of the list.\n\nEach message includes a direction (\"incoming\" = received from the other party, \"outgoing\" = sent by the account) and a status (queued, processing, sent, delivered, or failed) with an errorMessage when failed. To reply with blotato_send_message, use the other party's id as recipientId: an incoming message's senderId, or an outgoing message's recipientId.\n\nFacebook/Instagram:\nA message's payload carries its rich content: attachment and quickReplies on messages the account sent, and selection on an incoming message where the recipient tapped a postback button or a quick reply. Read selection.payload to see which option they chose.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "description": "Filter to messages within a single conversation (from blotato_list_conversations)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 250,
+            "description": "Maximum number of messages to return (1 to 250, default 50)"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque cursor returned by a previous call. Pass it to fetch the next page."
+          },
+          "platform": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "instagram",
+                "facebook"
+              ]
+            },
+            "description": "Filter messages by platform. Pass multiple values to include any of them."
+          },
+          "accountId": {
+            "type": "string",
+            "description": "Filter to messages belonging to a single account."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "List Messages",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "blotato_get_message",
+      "title": "Get Message",
+      "description": "Get a single direct message by its Blotato ID. The message may be an inbound message received from a contact, or an outbound message the user sent through Blotato.\n\nThe message includes a direction (\"incoming\" = received from the other party, \"outgoing\" = sent by the account) and a status (queued, processing, sent, delivered, or failed) with an errorMessage when failed.\n\nFacebook/Instagram:\nIts payload carries rich content: attachment and quickReplies on a message the account sent, and selection on an incoming message where the recipient tapped a postback button or a quick reply.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "description": "Blotato id of the message (from blotato_list_messages or blotato_send_message)."
+          }
+        },
+        "required": [
+          "messageId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Get Message",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "blotato_send_message",
+      "title": "Send Message",
+      "description": "Send a direct message to a recipient on Facebook or Instagram.\n\nIMPORTANT: Call blotato_list_accounts first to get the accountId (and, for Facebook, the pageId from the account's subaccounts). The platform must match the account's platform.\n\nMESSAGING WINDOWS (enforced on all Facebook and Instagram messages — a violation is rejected and the message ends up \"failed\"):\n- Standard DM (default): May only be sent within 24 hours of the recipient's most recent message to this account. If the recipient has not messaged within the last 24 hours, the send fails. Check the latest inbound message time with blotato_list_messages before sending.\n- Private reply to a comment: If the recipient commented on one of the account's own posts, you may send a SINGLE private reply to that comment within 7 days of the comment — even with no prior direct message. To send it, pass the comment's Blotato ID as commentId (from blotato_list_comments).\n\nDETERMINING recipientId:\n- Replying in a DM thread (blotato_list_messages): read the message's direction. When direction is \"incoming\", use the message's senderId. When direction is \"outgoing\", use the message's recipientId.\n- Replying to a comment (blotato_list_comments): if isAuthor is false, use the comment's authorId.\n\nRICH MESSAGE OPTIONS (Facebook/Instagram ONLY; mutually exclusive — pass buttons, or quickReplies, or neither; sending both is rejected):\n- buttons: up to 3 call-to-action buttons pinned under the message. Use type \"web_url\" with an https url to open a link, or type \"postback\" with a payload to capture the tap. Requires text of 1 to 640 characters.\n- quickReplies: up to 13 tappable chips offered as canned replies. Each carries a payload. Requires non-empty text. Chips disappear once the recipient taps one or types their own message.\n\nReturns the queued message immediately with status \"queued\"; it is delivered asynchronously. Use blotato_get_message to check delivery status.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "Account ID from blotato_list_accounts. Must be a Facebook or Instagram account matching platform."
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "instagram",
+              "facebook"
+            ],
+            "description": "Platform to send from: instagram or facebook."
+          },
+          "recipientId": {
+            "type": "string",
+            "description": "Platform-native id of the other party (e.g. Facebook PSID, Instagram business-scoped user id). Derive it from a message: its senderId when direction is \"incoming\", or its recipientId when \"outgoing\". For a private reply to a comment, use the comment's authorId (only when its isAuthor is false)."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000,
+            "description": "Plain-text message body."
+          },
+          "pageId": {
+            "type": "string",
+            "description": "Required for facebook: the Facebook Page id to send from (from blotato_list_accounts subaccounts)."
+          },
+          "commentId": {
+            "type": "string",
+            "description": "Blotato comment id (from blotato_list_comments) to reply to. When set, sends a one-time private reply to that comment instead of a standard DM — allowed once per comment, within 7 days of the comment, and only on the user's own post."
+          },
+          "buttons": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "web_url"
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 20,
+                      "description": "Button label shown to the recipient."
+                    },
+                    "url": {
+                      "type": "string",
+                      "pattern": "^https:\\/\\/",
+                      "description": "https URL the button opens when tapped."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "url"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "postback"
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 20,
+                      "description": "Button label shown to the recipient."
+                    },
+                    "payload": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1000,
+                      "description": "Echoed back when the recipient taps it — read it from the next incoming message's payload.selection.payload."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "payload"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 3,
+            "description": "Facebook/Instagram ONLY: Up to 3 call-to-action buttons shown under the message. Cannot be combined with quickReplies."
+          },
+          "quickReplies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20,
+                  "description": "Chip label shown to the recipient."
+                },
+                "payload": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000,
+                  "description": "Echoed back when the recipient taps it — read it from the next incoming message's payload.selection.payload."
+                }
+              },
+              "required": [
+                "title",
+                "payload"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 13,
+            "description": "Facebook/Instagram ONLY: Up to 13 tappable reply chips shown under the message. Cannot be combined with buttons."
+          }
+        },
+        "required": [
+          "accountId",
+          "platform",
+          "recipientId",
+          "text"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Send Message",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "blotato_create_post",
+      "title": "Create Post",
+      "description": "Create and publish a social media post to any connected platform. Supports Twitter, Facebook, Instagram, LinkedIn, TikTok, Pinterest, Threads, Bluesky, YouTube, Slack, Discord, Google Business, and Telegram. Posts can be published immediately, scheduled for a specific time (ISO 8601), or queued to the next available slot.\n\nFor immediate posts, polls internally until the post is published or fails (up to 20s). If still processing after 20s, returns the postSubmissionId — use blotato_get_post_status to poll for completion. For scheduled posts and next-free-slot posts, returns immediately with the postSubmissionId and the resolved scheduledTime (UTC ISO 8601) — no polling needed.\n\nIMPORTANT: Call blotato_list_accounts first to get the accountId and platform-specific required fields. The platform field must match the account's platform (e.g. \"twitter\" for a Twitter account).\n\nmediaUrls accepts an array of publicly accessible URLs (images, videos). Use [] for text-only posts. For Instagram and LinkedIn carousels, pass multiple image URLs.\n\nadditionalPosts is an optional array for creating threads on Twitter, Bluesky, Threads, Discord, and Telegram. Each item has { text, mediaUrls }. The main text/mediaUrls become the first post, and additionalPosts become subsequent posts in the thread.\n\nPlatform-specific fields (pass alongside accountId, platform, text):\n\nTwitter: no extra fields needed. Supports threads via additionalPosts.\nBluesky: no extra fields needed. Supports threads via additionalPosts.\nThreads: optional replyControl (everyone|accounts_you_follow|mentioned_only). Supports threads via additionalPosts.\nFacebook: requires pageId (from blotato_list_accounts subaccounts). Optional: mediaType (reel|story), link for link previews, firstComment (posted as the first comment after publishing; not for stories), isAiGenerated (bool; not supported for image stories).\nLinkedIn: optional pageId for company pages (from blotato_list_accounts subaccounts). Omit pageId to post to personal profile.\nInstagram: optional mediaType (reel|story), collaborators (array of usernames without @), altText, coverImageUrl, shareToFeed, audioName, firstComment (posted as the first comment after publishing; not for stories), trial ({ graduationStrategy: MANUAL|SS_PERFORMANCE} — trial reels shown only to non-followers), isAiGenerated (bool).\nTikTok: requires privacyLevel (SELF_ONLY|PUBLIC_TO_EVERYONE|MUTUAL_FOLLOW_FRIENDS|FOLLOWER_OF_CREATOR), disabledComments (bool), disabledDuet (bool), disabledStitch (bool), isBrandedContent (bool), isYourBrand (bool), isAiGenerated (bool). Optional: title, autoAddMusic, isDraft, imageCoverIndex, videoCoverTimestamp.\nPinterest: requires boardId. How to get it: https://help.blotato.com/api/accounts#pinterest. Optional: title, altText, link.\nYouTube: requires title, privacyStatus (public|private|unlisted), shouldNotifySubscribers (bool). Optional: isMadeForKids, containsSyntheticMedia, thumbnailUrl, playlistIds (max 5).\nSlack: requires channelId (from blotato_list_accounts subaccounts). Images only (PNG, JPEG, GIF); no video.\nDiscord: requires channelId (from blotato_list_accounts subaccounts). A forum channel also requires title, which names the forum post. Supports threads via additionalPosts, named by the optional title. Up to 10 images or videos per post; the server sets the file size limit (20 MB unless boosted). Mention members with @everyone, @here, <@USER_ID> or <@&ROLE_ID>.\nGoogle Business: requires locationId (from blotato_list_accounts subaccounts) and text (max 1500 characters). At most one image (PNG or JPEG); no video. topicType is STANDARD (default), EVENT or OFFER; EVENT and OFFER need event (title, startDate, startTime, endDate, endTime), and OFFER can add offer (couponCode, redeemOnlineUrl, termsConditions). Optional callToAction button on STANDARD and EVENT posts: BOOK, ORDER, SHOP, LEARN_MORE or SIGN_UP with a url, or CALL with none.\nTelegram: no extra fields needed. Optional: disableNotification (bool) to post silently, protectContent (bool) to stop forwarding and saving, disableLinkPreview (bool) to hide the link preview, and parseMode (HTML by default, Markdown or MarkdownV2) for formatting. Images (JPEG, PNG, at most 5 MB) and MP4 videos (at most 20 MB); more than 10 are sent as several albums. Text is limited to 1024 characters when media is attached. Supports threads via additionalPosts, each sent as a reply to the post before it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "Account ID from blotato_list_accounts"
+          },
+          "platform": {
+            "type": "string",
+            "description": "Platform name (twitter, facebook, instagram, etc.)"
+          },
+          "text": {
+            "type": "string",
+            "description": "Post text content"
+          },
+          "mediaUrls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Array of public media URLs. Defaults to [] for text-only posts."
+          },
+          "additionalPosts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "description": "Text content for this thread post"
+                },
+                "mediaUrls": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Media URLs for this thread post"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Additional posts for threads (Twitter, Bluesky, Threads, Discord). Each has text and optional mediaUrls."
+          },
+          "pageId": {
+            "type": "string",
+            "description": "Facebook/LinkedIn page ID from subaccounts"
+          },
+          "mediaType": {
+            "type": "string",
+            "description": "Instagram: reel|story. Facebook: reel|story."
+          },
+          "link": {
+            "type": "string",
+            "description": "Facebook/Pinterest: link attachment"
+          },
+          "replyControl": {
+            "type": "string",
+            "enum": [
+              "everyone",
+              "accounts_you_follow",
+              "mentioned_only"
+            ],
+            "description": "Threads: everyone|accounts_you_follow|mentioned_only"
+          },
+          "privacyLevel": {
+            "type": "string",
+            "enum": [
+              "SELF_ONLY",
+              "PUBLIC_TO_EVERYONE",
+              "MUTUAL_FOLLOW_FRIENDS",
+              "FOLLOWER_OF_CREATOR"
+            ],
+            "description": "TikTok: SELF_ONLY|PUBLIC_TO_EVERYONE|MUTUAL_FOLLOW_FRIENDS|FOLLOWER_OF_CREATOR"
+          },
+          "disabledComments": {
+            "type": "boolean",
+            "description": "TikTok: disable comments"
+          },
+          "disabledDuet": {
+            "type": "boolean",
+            "description": "TikTok: disable duet"
+          },
+          "disabledStitch": {
+            "type": "boolean",
+            "description": "TikTok: disable stitch"
+          },
+          "isBrandedContent": {
+            "type": "boolean",
+            "description": "TikTok: branded content flag"
+          },
+          "isYourBrand": {
+            "type": "boolean",
+            "description": "TikTok: your brand flag"
+          },
+          "isAiGenerated": {
+            "type": "boolean",
+            "description": "TikTok: AI generated flag. Instagram/Facebook: adds the platform's AI label."
+          },
+          "autoAddMusic": {
+            "type": "boolean",
+            "description": "TikTok: auto add music"
+          },
+          "isDraft": {
+            "type": "boolean",
+            "description": "TikTok: save as draft"
+          },
+          "imageCoverIndex": {
+            "type": "number",
+            "description": "TikTok: cover image index for carousel"
+          },
+          "videoCoverTimestamp": {
+            "type": "number",
+            "description": "TikTok: cover timestamp in ms"
+          },
+          "boardId": {
+            "type": "string",
+            "description": "Pinterest: board ID"
+          },
+          "channelId": {
+            "type": "string",
+            "description": "Slack/Discord: channel ID from subaccounts"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Google Business: location ID from subaccounts"
+          },
+          "callToAction": {
+            "type": "object",
+            "properties": {
+              "actionType": {
+                "type": "string",
+                "enum": [
+                  "CALL",
+                  "BOOK",
+                  "ORDER",
+                  "SHOP",
+                  "LEARN_MORE",
+                  "SIGN_UP"
+                ]
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "actionType"
+            ],
+            "additionalProperties": false,
+            "description": "Google Business: optional button on a STANDARD or EVENT post (not OFFER). CALL takes no url and dials the Business Profile phone number; BOOK, ORDER, SHOP, LEARN_MORE and SIGN_UP need an http or https url."
+          },
+          "topicType": {
+            "type": "string",
+            "enum": [
+              "STANDARD",
+              "EVENT",
+              "OFFER"
+            ],
+            "description": "Google Business: post type. STANDARD (an update, the default), EVENT or OFFER. EVENT and OFFER need event."
+          },
+          "event": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "startDate": {
+                "type": "string",
+                "description": "YYYY-MM-DD"
+              },
+              "startTime": {
+                "type": "string",
+                "description": "24-hour HH:MM"
+              },
+              "endDate": {
+                "type": "string",
+                "description": "YYYY-MM-DD"
+              },
+              "endTime": {
+                "type": "string",
+                "description": "24-hour HH:MM"
+              }
+            },
+            "required": [
+              "title",
+              "startDate",
+              "startTime",
+              "endDate",
+              "endTime"
+            ],
+            "additionalProperties": false,
+            "description": "Google Business: required for EVENT and OFFER posts. When it runs, in the business local time (Google takes no time zone). Must end after it starts."
+          },
+          "offer": {
+            "type": "object",
+            "properties": {
+              "couponCode": {
+                "type": "string"
+              },
+              "redeemOnlineUrl": {
+                "type": "string"
+              },
+              "termsConditions": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "description": "Google Business: optional details for an OFFER post."
+          },
+          "disableNotification": {
+            "type": "boolean",
+            "description": "Telegram: post silently, without a notification sound"
+          },
+          "protectContent": {
+            "type": "boolean",
+            "description": "Telegram: stop members from forwarding or saving the post"
+          },
+          "disableLinkPreview": {
+            "type": "boolean",
+            "description": "Telegram: post without a preview of the first link in the text (posts without media only)"
+          },
+          "parseMode": {
+            "type": "string",
+            "enum": [
+              "HTML",
+              "Markdown",
+              "MarkdownV2"
+            ],
+            "description": "Telegram: how the text is formatted. HTML (default) takes <b>, <i>, <u>, <s>, <code>, <pre>, <blockquote> and <a href=\"...\">; Markdown takes *bold*, _italic_, `code` and [text](url); MarkdownV2 needs every _*[]()~`>#+-=|{}.! that is not formatting escaped with a backslash"
+          },
+          "title": {
+            "type": "string",
+            "description": "Pinterest/YouTube/TikTok: title. Discord: forum post title (required for forum channels), or the name of the additionalPosts thread"
+          },
+          "altText": {
+            "type": "string",
+            "description": "Instagram/Pinterest: alt text"
+          },
+          "collaborators": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Instagram: collaborator usernames"
+          },
+          "coverImageUrl": {
+            "type": "string",
+            "description": "Instagram: cover image URL for reels"
+          },
+          "shareToFeed": {
+            "type": "boolean",
+            "description": "Instagram: share reel to feed"
+          },
+          "audioName": {
+            "type": "string",
+            "description": "Instagram: custom audio name for reels"
+          },
+          "firstComment": {
+            "type": "string",
+            "description": "Facebook/Instagram: text posted as the first comment immediately after publishing. Not supported for stories. Useful for links."
+          },
+          "trial": {
+            "type": "object",
+            "properties": {
+              "graduationStrategy": {
+                "type": "string",
+                "enum": [
+                  "MANUAL",
+                  "SS_PERFORMANCE"
+                ],
+                "description": "Instagram: When to convert a trial reel to a reel, sharing it to followers. Values:\n\nMANUAL - Manually converted\nSS_PERFORMANCE - Automatically converted if trial performs well"
+              }
+            },
+            "required": [
+              "graduationStrategy"
+            ],
+            "additionalProperties": false,
+            "description": "Instagram: trial reel params to non-followers (requires 1,000+ followers)"
+          },
+          "privacyStatus": {
+            "type": "string",
+            "enum": [
+              "public",
+              "private",
+              "unlisted"
+            ],
+            "description": "YouTube: public|private|unlisted"
+          },
+          "shouldNotifySubscribers": {
+            "type": "boolean",
+            "description": "YouTube: notify subscribers"
+          },
+          "isMadeForKids": {
+            "type": "boolean",
+            "description": "YouTube: made for kids flag"
+          },
+          "containsSyntheticMedia": {
+            "type": "boolean",
+            "description": "YouTube: synthetic media flag"
+          },
+          "thumbnailUrl": {
+            "type": "string",
+            "description": "YouTube: custom thumbnail image URL (JPEG/PNG, max 2MB)"
+          },
+          "playlistIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "description": "YouTube: playlist IDs to add the video to after upload"
+          },
+          "scheduledTime": {
+            "type": "string",
+            "description": "ISO 8601 timestamp for scheduling. Omit for immediate publish."
+          },
+          "useNextFreeSlot": {
+            "type": "boolean",
+            "description": "If true, schedule at next available slot time."
+          }
+        },
+        "required": [
+          "accountId",
+          "platform",
+          "text"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Create Post",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "blotato_get_post_status",
+      "title": "Get Post Status",
+      "description": "Check the publishing status of a previously created post. Use this if blotato_create_post timed out and returned an in-progress status.\n\nStatuses: in-progress → published | scheduled | failed. When status is \"published\", the response includes the live publicUrl of the post. When \"scheduled\", includes the scheduledTime as a UTC ISO8601 string. When \"failed\", includes an errorMessage. Most failures are permanent — retrying the same submission is not recommended. Wait at least 10 seconds between polls.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "postSubmissionId": {
+            "type": "string",
+            "description": "Post submission ID from blotato_create_post"
+          }
+        },
+        "required": [
+          "postSubmissionId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Get Post Status",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "blotato_list_posts",
+      "title": "List Posts",
+      "description": "List the user's posts (scheduled, published, and failed) within a time window, ordered by post time (most recent first). Supports cursor-based pagination and optional filters by status and platform.\n\nPass the returned cursor back as the cursor argument to fetch the next page. When the response omits a cursor, you have reached the end of the list.\n\nEach item has a state field with a type of \"scheduled\", \"published\" (includes postUrl and analytics, the latest metrics snapshot or null if none have been fetched yet), or \"failed\" (includes errorMessage), and an account field with the connected account's id and name (plus subaccount for Facebook and LinkedIn pages). The account field is null if the account is no longer connected.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "since": {
+            "type": "string",
+            "description": "Only include posts whose post time is on or after this ISO 8601 timestamp. Defaults to 7 days ago."
+          },
+          "until": {
+            "type": "string",
+            "description": "Only include posts whose post time is on or before this ISO 8601 timestamp. Defaults to 7 days from now."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 250,
+            "description": "Maximum number of posts to return (1 to 250, default 50)"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque cursor returned by a previous call. Pass it to fetch the next page."
+          },
+          "status": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "scheduled",
+                "published",
+                "failed"
+              ]
+            },
+            "description": "Filter posts by status. Pass multiple values to include any of them. Omit to include all statuses."
+          },
+          "platform": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "twitter",
+                "instagram",
+                "linkedin",
+                "facebook",
+                "tiktok",
+                "pinterest",
+                "threads",
+                "bluesky",
+                "youtube",
+                "slack",
+                "discord",
+                "googlebusiness",
+                "telegram"
+              ]
+            },
+            "description": "Filter posts by social media platform. Pass multiple values to include any of them."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "List Posts",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "blotato_list_schedules",
+      "title": "List Scheduled Posts",
+      "description": "List all scheduled posts for the current user. Returns posts scheduled in the future, ordered by scheduled time (ascending). Supports cursor-based pagination.\n\nEach schedule includes the draft content, scheduled time (ISO 8601 UTC), and the target account information (platform, name, username).\n\nUse the returned cursor (if present) to fetch the next page of results.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20,
+            "description": "Number of schedules to return per page."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Pagination cursor from a previous response."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "List Scheduled Posts",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "blotato_get_schedule",
+      "title": "Get Scheduled Post",
+      "description": "Get a single scheduled post by its ID. Returns the full schedule details including the draft content, scheduled time, and account information.\n\nUse this to inspect a specific schedule before updating or deleting it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Schedule ID from blotato_list_schedules"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Get Scheduled Post",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "blotato_update_schedule",
+      "title": "Update Scheduled Post",
+      "description": "Update a scheduled post. You can change the post content, the scheduled time, or both. At least one field must be provided.\n\nThe scheduled time must be a valid ISO 8601 date string and must be in the future. When the scheduled time is changed, the post is re-queued for publishing at the new time.\n\nTo update the post content, provide post as a complete replacement draft. accountId, platform, and text are required. Call blotato_get_schedule first to retrieve the existing draft, then map its content and target settings into the same fields used by blotato_create_post. Include every media URL, thread item, and platform-specific setting you want to retain: omitted fields within post are not preserved, and omitted mediaUrls defaults to []. Omit post entirely to change only the scheduled time.\n\nIMPORTANT: Call blotato_list_schedules first to get the schedule ID. Call blotato_list_accounts to get the accountId and platform-specific required fields. The platform field must match the account's platform (e.g. \"twitter\" for a Twitter account).\n\nmediaUrls accepts an array of publicly accessible URLs (images, videos). Use [] for text-only posts. For Instagram and LinkedIn carousels, pass multiple image URLs.\n\nadditionalPosts is an optional array for creating threads on Twitter, Bluesky, Threads, Discord, and Telegram. Each item has { text, mediaUrls }. The main text/mediaUrls become the first post, and additionalPosts become subsequent posts in the thread.\n\nPlatform-specific fields (pass alongside accountId, platform, text):\n\nTwitter: no extra fields needed. Supports threads via additionalPosts.\nBluesky: no extra fields needed. Supports threads via additionalPosts.\nThreads: optional replyControl (everyone|accounts_you_follow|mentioned_only). Supports threads via additionalPosts.\nFacebook: requires pageId (from blotato_list_accounts subaccounts). Optional: mediaType (reel|story), link for link previews, firstComment (posted as the first comment after publishing; not for stories; useful for links), isAiGenerated (bool; not supported for image stories).\nLinkedIn: optional pageId for company pages (from blotato_list_accounts subaccounts). Omit pageId to post to personal profile.\nInstagram: optional mediaType (reel|story), collaborators (array of usernames without @), altText, coverImageUrl, shareToFeed, audioName, firstComment (posted as the first comment after publishing; not for stories; useful for links), isAiGenerated (bool).\nTikTok: requires privacyLevel (SELF_ONLY|PUBLIC_TO_EVERYONE|MUTUAL_FOLLOW_FRIENDS|FOLLOWER_OF_CREATOR), disabledComments (bool), disabledDuet (bool), disabledStitch (bool), isBrandedContent (bool), isYourBrand (bool), isAiGenerated (bool). Optional: title, autoAddMusic, isDraft, imageCoverIndex, videoCoverTimestamp.\nPinterest: requires boardId. How to get it: https://help.blotato.com/api/accounts#pinterest. Optional: title, altText, link.\nYouTube: requires title, privacyStatus (public|private|unlisted), shouldNotifySubscribers (bool). Optional: isMadeForKids, containsSyntheticMedia.\nSlack: requires channelId (from blotato_list_accounts subaccounts).\nDiscord: requires channelId (from blotato_list_accounts subaccounts). A forum channel also requires title. Supports threads via additionalPosts, named by the optional title.\nGoogle Business: requires locationId (from blotato_list_accounts subaccounts). topicType is STANDARD (default), EVENT or OFFER; EVENT and OFFER need event (title, startDate, startTime, endDate, endTime), and OFFER can add offer (couponCode, redeemOnlineUrl, termsConditions). Optional callToAction button on STANDARD and EVENT posts: BOOK, ORDER, SHOP, LEARN_MORE or SIGN_UP with a url, or CALL with none.\nTelegram: no extra fields needed. Optional: disableNotification (bool) to post silently, protectContent (bool) to stop forwarding and saving, disableLinkPreview (bool) to hide the link preview, and parseMode (HTML by default, Markdown or MarkdownV2) for formatting. Images (JPEG, PNG, at most 5 MB) and MP4 videos (at most 20 MB); more than 10 are sent as several albums. Text is limited to 1024 characters when media is attached. Supports threads via additionalPosts, each sent as a reply to the post before it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Schedule ID from blotato_list_schedules"
+          },
+          "scheduledTime": {
+            "type": "string",
+            "description": "New scheduled time (ISO 8601 format). Must be in the future."
+          },
+          "post": {
+            "type": "object",
+            "properties": {
+              "accountId": {
+                "type": "string",
+                "description": "Account ID from blotato_list_accounts"
+              },
+              "platform": {
+                "type": "string",
+                "description": "Platform name (twitter, facebook, instagram, etc.)"
+              },
+              "text": {
+                "type": "string",
+                "description": "Post text content"
+              },
+              "mediaUrls": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Array of public media URLs. Defaults to [] for text-only posts."
+              },
+              "additionalPosts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "description": "Text content for this thread post"
+                    },
+                    "mediaUrls": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Media URLs for this thread post"
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Additional posts for threads (Twitter, Bluesky, Threads, Discord). Each has text and optional mediaUrls."
+              },
+              "pageId": {
+                "type": "string",
+                "description": "Facebook/LinkedIn page ID from subaccounts"
+              },
+              "mediaType": {
+                "type": "string",
+                "description": "Instagram: reel|story. Facebook: reel|story."
+              },
+              "link": {
+                "type": "string",
+                "description": "Facebook/Pinterest: link attachment"
+              },
+              "replyControl": {
+                "type": "string",
+                "enum": [
+                  "everyone",
+                  "accounts_you_follow",
+                  "mentioned_only"
+                ],
+                "description": "Threads: everyone|accounts_you_follow|mentioned_only"
+              },
+              "privacyLevel": {
+                "type": "string",
+                "enum": [
+                  "SELF_ONLY",
+                  "PUBLIC_TO_EVERYONE",
+                  "MUTUAL_FOLLOW_FRIENDS",
+                  "FOLLOWER_OF_CREATOR"
+                ],
+                "description": "TikTok: SELF_ONLY|PUBLIC_TO_EVERYONE|MUTUAL_FOLLOW_FRIENDS|FOLLOWER_OF_CREATOR"
+              },
+              "disabledComments": {
+                "type": "boolean",
+                "description": "TikTok: disable comments"
+              },
+              "disabledDuet": {
+                "type": "boolean",
+                "description": "TikTok: disable duet"
+              },
+              "disabledStitch": {
+                "type": "boolean",
+                "description": "TikTok: disable stitch"
+              },
+              "isBrandedContent": {
+                "type": "boolean",
+                "description": "TikTok: branded content flag"
+              },
+              "isYourBrand": {
+                "type": "boolean",
+                "description": "TikTok: your brand flag"
+              },
+              "isAiGenerated": {
+                "type": "boolean",
+                "description": "TikTok: AI generated flag. Instagram/Facebook: adds the platform's AI label."
+              },
+              "autoAddMusic": {
+                "type": "boolean",
+                "description": "TikTok: auto add music"
+              },
+              "isDraft": {
+                "type": "boolean",
+                "description": "TikTok: save as draft"
+              },
+              "imageCoverIndex": {
+                "type": "number",
+                "description": "TikTok: cover image index for carousel"
+              },
+              "videoCoverTimestamp": {
+                "type": "number",
+                "description": "TikTok: cover timestamp in ms"
+              },
+              "boardId": {
+                "type": "string",
+                "description": "Pinterest: board ID"
+              },
+              "channelId": {
+                "type": "string",
+                "description": "Slack/Discord: channel ID from subaccounts"
+              },
+              "locationId": {
+                "type": "string",
+                "description": "Google Business: location ID from subaccounts"
+              },
+              "callToAction": {
+                "type": "object",
+                "properties": {
+                  "actionType": {
+                    "type": "string",
+                    "enum": [
+                      "CALL",
+                      "BOOK",
+                      "ORDER",
+                      "SHOP",
+                      "LEARN_MORE",
+                      "SIGN_UP"
+                    ]
+                  },
+                  "url": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "actionType"
+                ],
+                "additionalProperties": false,
+                "description": "Google Business: optional button on a STANDARD or EVENT post (not OFFER). CALL takes no url and dials the Business Profile phone number; BOOK, ORDER, SHOP, LEARN_MORE and SIGN_UP need an http or https url."
+              },
+              "topicType": {
+                "type": "string",
+                "enum": [
+                  "STANDARD",
+                  "EVENT",
+                  "OFFER"
+                ],
+                "description": "Google Business: post type. STANDARD (an update, the default), EVENT or OFFER. EVENT and OFFER need event."
+              },
+              "event": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "startDate": {
+                    "type": "string",
+                    "description": "YYYY-MM-DD"
+                  },
+                  "startTime": {
+                    "type": "string",
+                    "description": "24-hour HH:MM"
+                  },
+                  "endDate": {
+                    "type": "string",
+                    "description": "YYYY-MM-DD"
+                  },
+                  "endTime": {
+                    "type": "string",
+                    "description": "24-hour HH:MM"
+                  }
+                },
+                "required": [
+                  "title",
+                  "startDate",
+                  "startTime",
+                  "endDate",
+                  "endTime"
+                ],
+                "additionalProperties": false,
+                "description": "Google Business: required for EVENT and OFFER posts. When it runs, in the business local time (Google takes no time zone). Must end after it starts."
+              },
+              "offer": {
+                "type": "object",
+                "properties": {
+                  "couponCode": {
+                    "type": "string"
+                  },
+                  "redeemOnlineUrl": {
+                    "type": "string"
+                  },
+                  "termsConditions": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "description": "Google Business: optional details for an OFFER post."
+              },
+              "disableNotification": {
+                "type": "boolean",
+                "description": "Telegram: post silently, without a notification sound"
+              },
+              "protectContent": {
+                "type": "boolean",
+                "description": "Telegram: stop members from forwarding or saving the post"
+              },
+              "disableLinkPreview": {
+                "type": "boolean",
+                "description": "Telegram: post without a preview of the first link in the text (posts without media only)"
+              },
+              "parseMode": {
+                "type": "string",
+                "enum": [
+                  "HTML",
+                  "Markdown",
+                  "MarkdownV2"
+                ],
+                "description": "Telegram: how the text is formatted. HTML (default) takes <b>, <i>, <u>, <s>, <code>, <pre>, <blockquote> and <a href=\"...\">; Markdown takes *bold*, _italic_, `code` and [text](url); MarkdownV2 needs every _*[]()~`>#+-=|{}.! that is not formatting escaped with a backslash"
+              },
+              "title": {
+                "type": "string",
+                "description": "Pinterest/YouTube/TikTok: title. Discord: forum post title (required for forum channels), or the name of the additionalPosts thread"
+              },
+              "altText": {
+                "type": "string",
+                "description": "Instagram/Pinterest: alt text"
+              },
+              "collaborators": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Instagram: collaborator usernames"
+              },
+              "coverImageUrl": {
+                "type": "string",
+                "description": "Instagram: cover image URL for reels"
+              },
+              "shareToFeed": {
+                "type": "boolean",
+                "description": "Instagram: share reel to feed"
+              },
+              "audioName": {
+                "type": "string",
+                "description": "Instagram: custom audio name for reels"
+              },
+              "firstComment": {
+                "type": "string",
+                "description": "Facebook/Instagram: text posted as the first comment immediately after publishing. Not supported for stories. Useful for links."
+              },
+              "trial": {
+                "type": "object",
+                "properties": {
+                  "graduationStrategy": {
+                    "type": "string",
+                    "enum": [
+                      "MANUAL",
+                      "SS_PERFORMANCE"
+                    ],
+                    "description": "Instagram: When to convert a trial reel to a reel, sharing it to followers. Values:\n\nMANUAL - Manually converted\nSS_PERFORMANCE - Automatically converted if trial performs well"
+                  }
+                },
+                "required": [
+                  "graduationStrategy"
+                ],
+                "additionalProperties": false,
+                "description": "Instagram: trial reel params to non-followers (requires 1,000+ followers)"
+              },
+              "privacyStatus": {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "private",
+                  "unlisted"
+                ],
+                "description": "YouTube: public|private|unlisted"
+              },
+              "shouldNotifySubscribers": {
+                "type": "boolean",
+                "description": "YouTube: notify subscribers"
+              },
+              "isMadeForKids": {
+                "type": "boolean",
+                "description": "YouTube: made for kids flag"
+              },
+              "containsSyntheticMedia": {
+                "type": "boolean",
+                "description": "YouTube: synthetic media flag"
+              },
+              "thumbnailUrl": {
+                "type": "string",
+                "description": "YouTube: custom thumbnail image URL (JPEG/PNG, max 2MB)"
+              },
+              "playlistIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 5,
+                "description": "YouTube: playlist IDs to add the video to after upload"
+              }
+            },
+            "required": [
+              "accountId",
+              "platform",
+              "text"
+            ],
+            "additionalProperties": false,
+            "description": "The updated post. Must include the whole post object."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Update Scheduled Post",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "blotato_delete_schedule",
+      "title": "Delete Scheduled Post",
+      "description": "Delete a scheduled post by its ID. The associated publishing job is also cancelled. This action cannot be undone.\n\nIMPORTANT: Call blotato_list_schedules first to get the schedule ID.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Schedule ID from blotato_list_schedules"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Delete Scheduled Post",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "blotato_create_source",
+      "title": "Extract Source Content",
+      "description": "Extract and summarize content from a URL or text input. Blotato Sources support extracting transcripts from YouTube videos and TikToks, scraping articles and web pages, parsing PDFs, transcribing audio files (mp3, wav, m4a, ogg, flac, aac), processing raw text, and running AI-powered research queries via Perplexity.\n\nPolls internally until extraction completes (up to 20s). If still processing after 20s (e.g. a very long YouTube video), returns the source ID — use blotato_get_source_status to poll for completion.\n\nSource types:\n- text: raw text (pass in \"text\" field)\n- article: web article URL (e.g. a blog post or news article)\n- youtube: YouTube video URL (extracts transcript)\n- twitter: tweet URL (extracts tweet content)\n- tiktok: TikTok video URL (extracts transcript)\n- perplexity-query: a question to research via AI (pass in \"text\" field, e.g. \"What are the top social media trends in 2025?\")\n- audio: audio file URL (transcribes mp3, wav, m4a, ogg, flac, aac)\n- pdf: PDF file URL (extracts document text)\n\nUse customInstructions to guide extraction, e.g. \"focus on key takeaways\", \"extract only the recipe steps\", or \"summarize in 5 detailed bullet points for an instagram carousel\".\n\nReturns { id, status, title, content, referenceUrl } on success.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sourceType": {
+            "type": "string",
+            "enum": [
+              "text",
+              "article",
+              "youtube",
+              "twitter",
+              "tiktok",
+              "perplexity-query",
+              "audio",
+              "pdf"
+            ],
+            "description": "Type of source to extract content from"
+          },
+          "url": {
+            "type": "string",
+            "description": "URL of the source (for article, youtube, twitter, tiktok, audio, pdf)"
+          },
+          "text": {
+            "type": "string",
+            "description": "Text content (for text and perplexity-query source types)"
+          },
+          "customInstructions": {
+            "type": "string",
+            "description": "Optional instructions to guide extraction (e.g., \"focus on key takeaways\", \"extract only the recipe steps\")"
+          }
+        },
+        "required": [
+          "sourceType"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Extract Source Content",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "blotato_get_source_status",
+      "title": "Get Source Status",
+      "description": "Check the status of a source extraction. Use this if blotato_create_source timed out and returned an in-progress status.\n\nStatuses: queued → processing → completed | failed. When status is \"completed\", the response includes the extracted title, content text, and referenceUrl. When \"failed\", includes an error message. Wait at least 10 seconds between polls.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Source ID from blotato_create_source"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Get Source Status",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "blotato_list_design_templates",
+      "title": "List Design Templates",
+      "description": "List available Blotato design templates. Templates are organized into categories: for example, slideshows (quote cards, tweet cards, tutorial carousels) and infographics (news, education, urban themes).\n\nEach template returns its id, title, description, and available inputs (e.g., topic, style, colors, number of slides). Use the template id with blotato_create_design to render it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "description": "Search regex to filter templates by title or description"
+          },
+          "id": {
+            "type": "string",
+            "description": "Specific template ID to retrieve"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "List Design Templates",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "blotato_create_design",
+      "title": "Create Design",
+      "description": "Create a design from a Blotato design template. The template is filled in from your inputs, and the result is rendered and exported.\n\nFor best results on your first attempt, pass a descriptive \"prompt\" and leave \"inputs\" as {}. Blotato fills the template's fields from the prompt. Example: { templateId: \"77f65d2b-...\", inputs: {}, prompt: \"5 motivational quotes about entrepreneurship\", render: true }.\n\nOnce you're familiar with a template's available inputs (from blotato_list_design_templates), you can pass specific \"inputs\" for fine-grained control over colors, fonts, number of slides, etc.\n\nThe response includes a design ID and initial status. Rendering can take 30s–5min depending on complexity. Use blotato_get_design_status to poll for completion. When done, the response includes URLs to the rendered designs that can be passed directly to blotato_create_post's mediaUrls field.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "type": "string",
+            "description": "Template ID from blotato_list_design_templates"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "Template-specific inputs. Use {} with a prompt for best first-attempt results."
+          },
+          "prompt": {
+            "type": "string",
+            "description": "A short natural language brief for the design, used to fill the template fields. Recommended for first attempts."
+          },
+          "render": {
+            "type": "boolean",
+            "description": "Whether to render the design. Defaults to true."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Human-readable title for the rendered design."
+          }
+        },
+        "required": [
+          "templateId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Create Design",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "blotato_get_design_status",
+      "title": "Get Design Status",
+      "description": "Check the rendering status of a Blotato design. Use this after blotato_create_design to track progress and retrieve the URLs of the final rendered designs.\n\nWhile rendering, a design's status changes several times. Once rendering finishes or stops, the status is one of: done | creation-from-template-failed | insufficient-credits | draft.\n\nOptionally will return an error message if the design failed due to insufficient credits or other reasons.\n\nWhenever error is set, processing has stopped and the status will never change again, even when it is not one of the final statuses above. For example, a design that could not be rendered stays at script-ready with an error. Stop polling at that point and report the error message to the user.\n\nWhen status is \"done\", the response includes URLs to the rendered designs that can be passed directly to blotato_create_post's mediaUrls field. Rendering typically takes 30s–5min depending on template complexity. Wait at least 15 seconds between polls — do NOT poll more frequently than that.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Design ID from blotato_create_design"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Get Design Status",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "blotato_list_top_posts",
+      "title": "List Top Performing Posts",
+      "description": "List the user's top performing published posts, ranked by a chosen engagement metric over a time range. Use this to answer questions like \"what were my best posts last month\" or \"which posts got the most views\".\n\nEach item includes the post content, public URL, platform, publish time, media URLs, the latest analytics snapshot, and the full snapshot history. Analytics are refreshed periodically in the background, so recent posts may have no metrics yet.\n\nAnalytics are currently collected for Twitter/X, Instagram, Facebook, Threads, and Bluesky. Other platforms return no metrics yet.\n\n- Metrics are returned as strings (counts can exceed normal number precision).\n- lastError on a post, when present, explains why analytics could not be fetched for it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "since": {
+            "type": "string",
+            "description": "Only include posts published on or after this ISO 8601 timestamp. Defaults to 30 days ago."
+          },
+          "until": {
+            "type": "string",
+            "description": "Only include posts published on or before this ISO 8601 timestamp. Defaults to now."
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "twitter",
+              "instagram",
+              "facebook",
+              "threads",
+              "bluesky"
+            ],
+            "description": "Filter to a single platform. Omit to include all."
+          },
+          "sortBy": {
+            "type": "string",
+            "enum": [
+              "likes_count",
+              "comments_count",
+              "views_count",
+              "reach_count"
+            ],
+            "description": "Metric to rank by: likes_count, comments_count, views_count, or reach_count. Defaults to views_count."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20,
+            "description": "Number of posts to return (1 to 100, default 20)."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "List Top Performing Posts",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "blotato_get_post_analytics",
+      "title": "Get Post Analytics",
+      "description": "Get analytics for a single published post, including the latest metrics and the full snapshot history. This does not trigger a re-fetch; it returns the most recent analytics collected in the background.\n\nUse blotato_list_posts or blotato_list_top_posts to find the published post id first.\n\nMetrics are returned as strings. When a post has not been synced yet, metrics is null and lastError may explain why.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Published post id from blotato_list_posts or blotato_list_top_posts."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Get Post Analytics",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}
