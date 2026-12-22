@@ -101,8 +101,9 @@ Or add the server manually with your client's own command:
 | Claude.ai, Desktop, and Cowork | **Customize → Connectors → Browse connectors**, then search for **Blotato** |
 | ChatGPT.com, Desktop, and Codex | **Plugins**, then search for **Blotato** and choose **Install plugin** |
 | Codex CLI | `codex mcp add blotato --url https://mcp.blotato.com/mcp`, then `codex mcp login blotato` |
-| Kiro | [Install the Blotato Power](#install-in-kiro) to get the MCP server and content skills together |
-| Hermes Agent | [Install the portable Blotato plugin](#install-in-hermes-agent) for the hosted server and content skills |
+| Kiro | In **Powers → Add Custom Power → Import power from a repository URL**, paste `https://github.com/blotato/blotato-mcp` to get the MCP server and content skills together ([guide](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#kiro)) |
+| Hermes Agent | `hermes plugins install blotato/blotato-mcp`, then `hermes plugins enable blotato` and `hermes mcp login blotato`, for the server and content skills ([guide](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#hermes)) |
+| Devin CLI | `devin plugins install blotato/blotato-mcp`, then `devin mcp login blotato`, for the server and content skills |
 | Cursor | Add the server to `~/.cursor/mcp.json` with a `blotato-api-key` header ([guide](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#cursor)) |
 | VS Code | Add the server to `.vscode/mcp.json` with a `blotato-api-key` header ([guide](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#vs-code)) |
 | JetBrains IDEs (AI Assistant) | In **Settings → Tools → AI Assistant → Model Context Protocol (MCP)**, choose **Add**, then paste a config with the URL `https://mcp.blotato.com/mcp` and a `blotato-api-key` header |
@@ -119,71 +120,16 @@ After setup, ask your client to list your connected Blotato accounts. A list of 
 
 ---
 
-## Install in Kiro
+## Privacy, permissions and data
 
-The Blotato Power bundles the hosted MCP server and [content skills](#content-skills). Kiro activates it when you mention Blotato or ask about tasks like scheduling a social media post.
+Your AI client sends tool inputs to `https://mcp.blotato.com/mcp` and receives results that can include account details, analytics, comments and private messages. Browser sign-in uses the authorization service advertised by that endpoint, and your client stores the tokens. If you use an API key, keep it in your client's secret settings or an environment variable, never in chat, files, the repository or logs.
 
-* **Kiro IDE** — Open **Powers → Add Custom Power → Import power from a repository URL**. Paste `https://github.com/blotato/blotato-mcp` and choose **Install**. For a local checkout, choose **Import power from a folder** and select the folder containing `plugin.json`.
-* **Kiro CLI** — [Download the repository ZIP](https://github.com/blotato/blotato-mcp/archive/refs/heads/main.zip) and extract it. From the parent directory, run `kiro-cli powers install ./blotato-mcp-main`. Kiro copies the folder, so use a clean export without local secrets or Git history.
-* **Kiro Web** — If Blotato appears in your catalog, open **Agent Config → Powers & MCP**, install the Power and choose **Authorize**. See [Kiro Web authentication](https://kiro.dev/docs/web/sandbox/mcp/#power-authentication-oauth).
-
-Ask Kiro to run this read-only check. Sign in to Blotato and approve access when prompted.
-
-> Use Blotato to list my connected social accounts.
-
-An account list, even an empty one, confirms the connection. To try a skill without publishing, ask “Use Blotato to draft a LinkedIn post about our latest release. Show me the draft here.”
-
-### Optional API key setup for Kiro IDE
-
-If you prefer an API key over browser sign-in, use a local checkout of the Power.
-
-1. Set `BLOTATO_API_KEY` in the environment where you run Kiro. Keep the key itself out of the repository.
-2. In [`mcp.json`](mcp.json), add `"headers": { "blotato-api-key": "${BLOTATO_API_KEY}" }` inside `mcpServers.blotato` alongside `url`.
-3. Import the folder as a custom Power, [approve the environment variable in Kiro](https://kiro.dev/docs/mcp/configuration/) and repeat the account check.
-
-### Privacy and responsible use
-
-Kiro sends tool inputs to Blotato and receives results that can include account details, comments and private messages. Share only the data needed for the task. Review generated claims, media rights, recipients and timing before approving an action. For comment-to-DM workflows, tell readers what a keyword will trigger and send only the requested follow-up. Avoid unsolicited bulk messages.
+* Approved uploads can send file bytes to a signed HTTPS storage URL returned by Blotato. Blotato can retrieve URLs you supply and send content to your connected platforms.
+* Publishing, replies and DM automations can reach real people. Scheduled posts and enabled automations may run later without another prompt. Media generation can spend credits.
+* The content skills read material you select and can save `brand-brief.md` in your working folder. They link to Blotato's website, help center and account settings. This repository adds no local server, background service or analytics script.
+* Share only the data a task needs. Review claims, media rights, recipients, timing and costs before approving an action. If your AI client can ask for approval before tools that publish or change anything, keep that on. For comment-to-DM workflows, tell readers what a keyword will trigger, send only the requested follow-up and avoid unsolicited bulk messages.
 
 See the [Blotato privacy policy](https://www.blotato.com/privacy-policy), [terms of service](https://www.blotato.com/terms-of-service) and [security reporting instructions](SECURITY.md). Contact [support@blotato.com](mailto:support@blotato.com) for help.
-
----
-
-## Install in Hermes Agent
-
-Use a current [Hermes Agent](https://hermesagent.com/docs/developer-guide/plugins) release with Agent Plugins v1 support. Review the source and install the plugin from this repository.
-
-```sh
-hermes plugins install blotato/blotato-mcp
-hermes plugins enable blotato
-hermes mcp login blotato
-```
-
-Complete browser sign-in with your paid Blotato account. Start a fresh Hermes session and ask “Use Blotato to list my connected accounts. Show only the account names and platforms.” An empty list means sign-in worked and you can [connect a destination](https://my.blotato.com/accounts). To try the skills, ask “Draft a LinkedIn post from these release notes. Keep it in chat.”
-
-### API key alternative
-
-For API-key access, skip browser sign-in. Store `BLOTATO_API_KEY` in your active Hermes profile’s secret settings. Merge the following entry into the profile’s `config.yaml`. An existing native server named `blotato` takes precedence over the plugin server. Keep the approval setting in the override.
-
-```yaml
-mcp_servers:
-  blotato:
-    url: https://mcp.blotato.com/mcp
-    trust: untrusted
-    headers:
-      blotato-api-key: "${BLOTATO_API_KEY}"
-```
-
-Restart Hermes and repeat the account check. Keep the actual key out of chat, YAML, the repository and logs. If the wrong account appears, check the active profile and remove any obsolete override before reconnecting. See [Hermes MCP configuration](https://hermesagent.com/docs/user-guide/features/mcp).
-
-### Permissions and data
-
-* Hermes sends tool arguments to `https://mcp.blotato.com/mcp`. Browser authentication uses the authorization service advertised by that endpoint. Hermes manages the tokens. Blotato supplies the tools at runtime and can return private messages, comments, account details and analytics.
-* Approved uploads can send file bytes to a signed HTTPS storage URL returned by Blotato. Blotato can retrieve supplied URLs and send content to connected platforms. Publishing, replies and DM automations can reach real people. Scheduled posts and enabled automations may run later without another prompt. Media generation can spend credits.
-* The content skills can read material you select and save `brand-brief.md` in your working directory. They link to Blotato’s website, help center and account settings. The package adds no local server, background service or analytics script.
-* Review destinations, rights, messages, timing and costs before authorizing changes. The Hermes extension requests approval for write-capable tools. Use a supervised session for these operations.
-
-[Privacy policy](https://www.blotato.com/privacy-policy) · [Support](mailto:support@blotato.com)
 
 ---
 
@@ -220,7 +166,7 @@ For more, see [Example prompts](https://help.blotato.com/start-with-an-ai-agent/
 
 ## Content skills
 
-The [`skills/`](skills/) folder holds content skills that teach your AI client how to write, grade, and schedule posts with Blotato. Install the [Claude Code plugin](#quick-start) or the [Kiro Power](#install-in-kiro) to get them along with the server.
+The [`skills/`](skills/) folder holds content skills that teach your AI client how to write, grade, and schedule posts with Blotato. Install Blotato as a plugin in your AI client (see [Quick start](#quick-start)) to get them along with the server.
 
 | Skill | What it does |
 | --- | --- |
@@ -403,13 +349,14 @@ The server itself runs as a hosted service at `mcp.blotato.com` and isn't part o
 | File | Purpose |
 | --- | --- |
 | [`server.json`](server.json) | Entry for the [MCP Registry](https://registry.modelcontextprotocol.io/?q=blotato) (`com.blotato/mcp`) |
-| [`plugin.json`](plugin.json) | Agent Plugins v1 manifest for Kiro and Hermes Agent |
+| [`plugin.json`](plugin.json) | Agent Plugins v1 manifest for clients that support portable plugins |
 | [`mcp.json`](mcp.json) | Portable MCP server config |
 | [`.mcp.json`](.mcp.json) | Native MCP config for clients such as Claude Code |
 | [`.claude-plugin/`](.claude-plugin/) | Claude Code plugin and marketplace manifests |
 | [`gemini-extension.json`](gemini-extension.json), [`GEMINI.md`](GEMINI.md) | Gemini CLI extension manifest and its context file |
 | [`.grok-plugin/`](.grok-plugin/) | Grok Build plugin and marketplace manifests |
 | [`plugins/dsh-blotato/`](plugins/dsh-blotato/) | DeepSeek Harness plugin, published to npm as `@blotato/dsh-blotato` |
+| [`.devin-plugin/`](.devin-plugin/) | Devin plugin manifest |
 | [`skills/`](skills/) | Content skills for writing, grading, and scheduling posts |
 | [`images/`](images/) | Blotato brand assets |
 

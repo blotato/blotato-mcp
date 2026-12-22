@@ -55,6 +55,7 @@ jobs:
 
       # `gemini extensions install` downloads the Latest release, not the repo.
       # It picks the archive whose name starts with the user's platform.
+      # The `skills` release is the only one, so GitHub serves it as Latest.
       - name: Pack the Gemini CLI extension
         run: |
           files="gemini-extension.json GEMINI.md skills README.md LICENSE"
@@ -91,44 +92,47 @@ jobs:
         with:
           name: skills
 
-      - name: Check for a newer release
+      - name: Check for a newer bundle
         id: guard
         run: |
-          if ! latest=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name 2> error.txt); then
-            grep -q "HTTP 404" error.txt || { cat error.txt >&2; exit 1; }
+          if ! gh release download skills --pattern skills.json --output current.json 2> error.txt; then
+            grep -qE "release not found|no assets match" error.txt || { cat error.txt >&2; exit 1; }
             exit 0
           fi
-          status=$(gh api "repos/$GH_REPO/compare/$latest...$GITHUB_SHA" --jq .status)
+          current=$(jq -r .commit current.json)
+          status=$(gh api "repos/$GH_REPO/compare/$current...$GITHUB_SHA" --jq .status)
           if [ "$status" = "behind" ]; then
-            echo "::notice::$latest is newer than this commit, so it stays Latest."
+            echo "::notice::The published bundle is from newer commit $current, so it stays."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 
-      # Each commit gets its own release. Latest is marked "Latest".
       - name: Publish the bundle
         if: steps.guard.outputs.skip != 'true'
         run: |
-          tag="skills-$GITHUB_SHA"
-          draft=$(gh release view "$tag" --json isDraft --jq .isDraft 2> /dev/null || true)
+          title="Blotato skills ${GITHUB_SHA:0:7}"
+          draft=$(gh release view skills --json isDraft --jq .isDraft 2> /dev/null || true)
           if [ "$draft" = "true" ]; then
             # A stopped run left a draft behind. Remove it and start again.
-            gh release delete "$tag" --yes
+            gh release delete skills --yes
           fi
           if [ "$draft" = "false" ]; then
-            gh release edit "$tag" --latest
+            gh release upload skills skills.json \
+              darwin.blotato.tar.gz linux.blotato.tar.gz win32.blotato.zip \
+              --clobber
+            gh release edit skills --title "$title"
           else
-            gh release create "$tag" skills.json \
+            gh release create skills skills.json \
               darwin.blotato.tar.gz linux.blotato.tar.gz win32.blotato.zip \
               --target "$GITHUB_SHA" \
-              --title "Blotato skills ${GITHUB_SHA:0:7}" \
+              --title "$title" \
               --notes "Blotato skills, including: brand-brief, post-grader, viral-hooks, content-coach, and more." \
-              --latest
+              --latest=false
           fi
 
       - name: Check public download
         if: steps.guard.outputs.skip != 'true'
         run: |
-          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/latest/download/skills.json"
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/skills/skills.json"
           for attempt in 1 2 3 4 5; do
             if curl --fail --silent --show-error --location --output published.json "$url" &&
               cmp -s skills.json published.json; then
