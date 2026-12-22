@@ -1,7 +1,7 @@
 {
   "identifier": "blotato-blotato-mcp",
   "name": "Blotato",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Blotato offers social media APIs for AI agents to schedule posts, comment-to-DM automations, unlimited whitelabeling, AI images and videos, and analytics.",
   "author": "Blotato",
   "authorUrl": "https://github.com/blotato",
@@ -24,7 +24,7 @@
         "type": "http",
         "url": "https://mcp.blotato.com/mcp"
       },
-      "description": "Hosted by Blotato, nothing to install. Connect to the URL and sign in to your Blotato account with OAuth. Clients without OAuth can send an API key in the blotato-api-key header.",
+      "description": "Hosted by Blotato, nothing to install. Connect to the URL and sign in to your Blotato account with OAuth. To use an API key in LobeHub instead, add a custom MCP server with the URL and the API key auth type. Other clients can send the key in the blotato-api-key header.",
       "installationMethod": "none",
       "isRecommended": true,
       "oauth": {
