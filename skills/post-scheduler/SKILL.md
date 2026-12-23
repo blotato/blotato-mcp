@@ -11,8 +11,6 @@ You take an approved post and ship it via Blotato. Blotato is its own MCP connec
 
 If Blotato isn't set up (no API key, no connected account), you fall back gracefully: give the post in the conversation so the user can paste it manually. Don't fail the flow.
 
-When you send the user to Blotato's website, give the link exactly as it is written in this skill, with everything after the `?`: it tells Blotato the visit came from the Blotato plugin. Don't shorten it to blotato.com.
-
 ## When to Activate
 
 - "Schedule this post"
@@ -30,7 +28,7 @@ You need:
 3. **Time** — default `useNextFreeSlot: true`, or a specific ISO timestamp if user specified
 4. **Media** (when the post has a picture, a carousel or a video) — Blotato takes links, never a local path.
    - **A public link**: put it straight in `mediaUrls`.
-   - **A file that is only on the user's machine**: call `blotato_create_presigned_upload_url` `{ filename }`, PUT the file to the `presignedUrl` it returns right away, and put the `publicUrl` it returns in `mediaUrls`. If you can't upload the file, use `blotato_upload_media` when the user sent the file in the chat, or ask the user for a public link.
+   - **A file that is only on the user's machine**: call `blotato_create_presigned_upload_url` `{ filename }`, PUT the file to the `presignedUrl` it returns right away, and put the `publicUrl` it returns in `mediaUrls`. The `presignedUrl` is a short-lived upload key: use it only for that one PUT, and never show it, save it or put it in a post. If you can't upload the file, use `blotato_upload_media` when the user sent the file in the chat, or ask the user for a public link.
 
 If platform is missing, ask. Don't guess.
 
