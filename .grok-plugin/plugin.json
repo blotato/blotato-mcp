@@ -1,0 +1,29 @@
+{
+  "name": "blotato",
+  "version": "1.0.0",
+  "description": "Blotato offers social media APIs for AI agents to schedule posts, comment-to-DM automations, unlimited whitelabeling, AI images and videos, and analytics. Includes content skills to build a brand brief, write viral hooks and posts, grade and repurpose them, and schedule them.",
+  "author": {
+    "name": "Blotato",
+    "email": "support@blotato.com",
+    "url": "https://www.blotato.com"
+  },
+  "homepage": "https://help.blotato.com/start-with-an-ai-agent/mcp/setup",
+  "repository": "https://github.com/blotato/blotato-mcp",
+  "license": "MIT",
+  "keywords": [
+    "blotato",
+    "blotato mcp",
+    "blotato schedule",
+    "blotato post",
+    "blotato dm automation"
+  ],
+  "mcpServers": {
+    "blotato": {
+      "type": "http",
+      "url": "https://mcp.blotato.com/mcp",
+      "headers": {
+        "x-blotato-client": "grok-build"
+      }
+    }
+  }
+}

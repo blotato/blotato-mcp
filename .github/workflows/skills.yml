@@ -5,12 +5,16 @@ on:
     paths:
       - skills/**
       - scripts/bundle-skills.mjs
+      - gemini-extension.json
+      - GEMINI.md
       - .github/workflows/skills.yml
   push:
     branches: [main]
     paths:
       - skills/**
       - scripts/bundle-skills.mjs
+      - gemini-extension.json
+      - GEMINI.md
       - .github/workflows/skills.yml
   workflow_dispatch:
 
@@ -49,11 +53,25 @@ jobs:
       - name: Build and validate
         run: node scripts/bundle-skills.mjs skills.json
 
+      # `gemini extensions install` downloads the Latest release, not the repo.
+      # It picks the archive whose name starts with the user's platform.
+      # The `skills` release is the only one, so GitHub serves it as Latest.
+      - name: Pack the Gemini CLI extension
+        run: |
+          files="gemini-extension.json GEMINI.md skills README.md LICENSE"
+          git archive --format=tar.gz --output=darwin.blotato.tar.gz HEAD $files
+          cp darwin.blotato.tar.gz linux.blotato.tar.gz
+          git archive --format=zip --output=win32.blotato.zip HEAD $files
+
       - name: Keep bundle for publish
         uses: actions/upload-artifact@v7
         with:
           name: skills
-          path: skills.json
+          path: |
+            skills.json
+            darwin.blotato.tar.gz
+            linux.blotato.tar.gz
+            win32.blotato.zip
           if-no-files-found: error
           retention-days: 7
 
@@ -98,10 +116,13 @@ jobs:
             gh release delete skills --yes
           fi
           if [ "$draft" = "false" ]; then
-            gh release upload skills skills.json --clobber
+            gh release upload skills skills.json \
+              darwin.blotato.tar.gz linux.blotato.tar.gz win32.blotato.zip \
+              --clobber
             gh release edit skills --title "$title"
           else
             gh release create skills skills.json \
+              darwin.blotato.tar.gz linux.blotato.tar.gz win32.blotato.zip \
               --target "$GITHUB_SHA" \
               --title "$title" \
               --notes "Blotato skills, including: brand-brief, post-grader, viral-hooks, content-coach, and more." \

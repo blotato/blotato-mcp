@@ -1,0 +1,65 @@
+{
+  "name": "@blotato/dsh-blotato",
+  "version": "0.1.0",
+  "description": "DeepSeek Harness plugin for Blotato: connects the agent to Blotato's hosted MCP server with a Blotato API key and adds Blotato's 12 content skills for writing, grading and scheduling social media posts.",
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.png"
+  },
+  "files": [
+    "lib/",
+    "skills/",
+    "locale/*.json",
+    "cordis.patch.yml",
+    "icon.png",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "sync-skills": "node scripts/sync-skills.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "dsh": ">=0.3.0-rc.1 <0.4.0-0"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "blotato",
+    "mcp",
+    "social-media",
+    "social-media-scheduler",
+    "dm-automation"
+  ],
+  "author": {
+    "name": "Blotato",
+    "email": "support@blotato.com",
+    "url": "https://www.blotato.com"
+  },
+  "homepage": "https://github.com/blotato/blotato-mcp/tree/main/plugins/dsh-blotato#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blotato/blotato-mcp.git",
+    "directory": "plugins/dsh-blotato"
+  },
+  "bugs": {
+    "url": "https://github.com/blotato/blotato-mcp/issues",
+    "email": "support@blotato.com"
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  }
+}
