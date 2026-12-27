@@ -27,6 +27,7 @@
 <p align="center">
   <a href="https://claude.ai/directory/blotato"><img src="https://img.shields.io/badge/Claude-Connector_directory-D97757?logo=claude&logoColor=white" alt="Listed in the Claude connector directory"></a>
   <a href="https://chatgpt.com/plugins/plugin_asdk_app_6ad1c468acb88191b46d69457b4f4f86"><img src="https://img.shields.io/badge/ChatGPT-Plugins_directory-10A37F" alt="Listed in the ChatGPT Plugins directory"></a>
+  <a href="https://skills.sh/blotato/blotato-mcp"><img src="https://skills.sh/b/blotato/blotato-mcp" alt="Blotato content skills on skills.sh"></a>
 </p>
 
 <p align="center">
@@ -103,10 +104,11 @@ Or add the server manually with your client's own command:
 | Codex CLI | `codex mcp add blotato --url https://mcp.blotato.com/mcp`, then `codex mcp login blotato` |
 | Kiro | In **Powers → Add Custom Power → Import power from a repository URL**, paste `https://github.com/blotato/blotato-mcp` to get the MCP server and content skills together ([guide](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#kiro)) |
 | Hermes Agent | `hermes plugins install blotato/blotato-mcp`, then `hermes plugins enable blotato` and `hermes mcp login blotato`, for the server and content skills ([guide](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#hermes)) |
-| Devin CLI | `devin plugins install blotato/blotato-mcp`, then `devin mcp login blotato`, for the server and content skills |
+| Devin CLI | `devin plugins install blotato/blotato-mcp`, then `devin mcp login blotato`, for the server and content skills ([guide](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#devin)) |
 | Cursor | Add the server to `~/.cursor/mcp.json` with a `blotato-api-key` header ([guide](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#cursor)) |
 | VS Code | Add the server to `.vscode/mcp.json` with a `blotato-api-key` header ([guide](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#vs-code)) |
-| JetBrains IDEs (AI Assistant) | In **Settings → Tools → AI Assistant → Model Context Protocol (MCP)**, choose **Add**, then paste a config with the URL `https://mcp.blotato.com/mcp` and a `blotato-api-key` header |
+| JetBrains IDEs (AI Assistant) | In **Settings → Tools → AI Assistant → Model Context Protocol (MCP)**, choose **Add**, then paste `{ "mcpServers": { "blotato": { "url": "https://mcp.blotato.com/mcp", "headers": { "blotato-api-key": "YOUR_API_KEY" } } } }`. Works in AI Chat's Chat mode. JetBrains says AI Assistant is no longer supported after January 8, 2027, as it moves to Air |
+| JetBrains Air (in IDEs) | In **Settings → AI → Air → MCP Servers**, choose **Edit MCPs**, then add `{ "mcpServers": { "blotato": { "url": "https://mcp.blotato.com/mcp" } } }`. Click **Sign in** on the **blotato** server to sign in with your Blotato account (OAuth, no API key needed). Works with the Junie agent |
 | Xcode (GitHub Copilot for Xcode) | In Copilot chat, choose **Configure MCP server → Edit Config**, then add the server to `mcp.json` with a `blotato-api-key` header. Needs a GitHub Copilot license |
 | Gemini CLI, with content skills | `gemini extensions install https://github.com/blotato/blotato-mcp`, then run `/mcp auth blotato` in a session to sign in |
 | Grok Build, with content skills | In `/plugins`, open the **Marketplace** tab and install **blotato**. Until it's listed there, clone this repository into `~/.grok/plugins/blotato`. Then open `/mcps`, select **blotato** and press `i` to sign in |
@@ -167,6 +169,14 @@ For more, see [Example prompts](https://help.blotato.com/start-with-an-ai-agent/
 ## Content skills
 
 The [`skills/`](skills/) folder holds content skills that teach your AI client how to write, grade, and schedule posts with Blotato. Install Blotato as a plugin in your AI client (see [Quick start](#quick-start)) to get them along with the server.
+
+To add only the skills to any agent that supports them, use the [skills CLI](https://skills.sh/blotato/blotato-mcp):
+
+```bash
+npx skills add blotato/blotato-mcp
+```
+
+Scheduling and automation skills need the Blotato server connected as well (see [Quick start](#quick-start)). Without it, `post-scheduler` gives you the post to copy and paste.
 
 | Skill | What it does |
 | --- | --- |
