@@ -354,7 +354,7 @@ The server itself runs as a hosted service at `mcp.blotato.com` and isn't part o
 | [`.mcp.json`](.mcp.json) | Native MCP config for clients such as Claude Code |
 | [`.claude-plugin/`](.claude-plugin/) | Claude Code plugin and marketplace manifests |
 | [`gemini-extension.json`](gemini-extension.json), [`GEMINI.md`](GEMINI.md) | Gemini CLI extension manifest and its context file |
-| [`.grok-plugin/`](.grok-plugin/) | Grok Build plugin and marketplace manifests |
+| [`.grok-plugin/`](.grok-plugin/) | Grok Build plugin manifest |
 | [`plugins/dsh-blotato/`](plugins/dsh-blotato/) | DeepSeek Harness plugin, published to npm as `@blotato/dsh-blotato` |
 | [`.devin-plugin/`](.devin-plugin/) | Devin plugin manifest |
 | [`skills/`](skills/) | Content skills for writing, grading, and scheduling posts |

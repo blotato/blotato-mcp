@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Blotato",
-    "description": "Connects the agent to Blotato's hosted MCP server (https://mcp.blotato.com/mcp) so it can list your connected social accounts, publish and schedule posts, reply to comments and DMs, set up comment-to-DM automations and read post analytics. Adds 12 Blotato content skills. Needs a paid Blotato plan and an API key from https://my.blotato.com/settings/api saved as the BLOTATO_API_KEY credential. Publishing, replies and DMs reach real people, and scheduled posts and automations run later without another prompt."
+    "description": "Blotato offers social media APIs for AI agents, helping businesses and agencies with scheduling posts, comment-to-DM automations, messaging, comments, and analytics. Use Blotato to grow your business, automate marketing, sell smarter by turning engagement into sales, and save 20+ hours per week. Easily post content across all platforms, respond to comments and messages, set up DM automations to send LINK when someone comments WORD, and track analytics to see what's working. Blotato supports all major social media platforms, such as Instagram, TikTok, YouTube, and 20+ other platforms - including support for stories and trial reels. Blotato is designed to work with all AI agents, plus unlimited whitelabeling for agencies. Adds Blotato's content skills. Set your Blotato API key as the BLOTATO_API_KEY credential."
   }
 }
