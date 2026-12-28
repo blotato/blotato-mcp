@@ -21,8 +21,9 @@ agy plugin install https://github.com/blotato/blotato-mcp
 
 Sign in with your Blotato account. No API key is needed.
 
-* **Antigravity CLI:** run `/mcp`, select **blotato**, press Enter, choose **Authenticate**, approve access in the browser, then paste the authorization code into the terminal.
-* **Antigravity App:** open **Plugins > Installed**, then under **MCP Servers** click **Authenticate** next to **blotato**. Approve access in the browser, copy the authorization code, and submit it.
+* **Antigravity CLI:** run `/mcp`, select **blotato** (listed as `blotato_blotato`), press Enter, choose **Authenticate**, approve access in the browser, then paste the authorization code into the terminal.
+* **Antigravity App:** open **Plugins > Installed > Blotato**, choose the **Accounts** tab and click **Sign in**. Approve access in the browser, copy the authorization code, paste it into **Paste code** and click **Submit**.
+* **Antigravity IDE:** it uses the same sign-in, so sign in from the App or the CLI first.
 
 Then ask: "List my connected Blotato accounts". A list of accounts, or an empty list, means the connection works.
 
