@@ -9,7 +9,7 @@
 * A paid Blotato plan. API and MCP access aren't included in the free trial. See [pricing](https://www.blotato.com/pricing).
 * At least one social account connected in [Accounts](https://my.blotato.com/accounts).
 * A Blotato API key from [Settings → API](https://my.blotato.com/settings/api). Generating a key during a trial ends the trial and starts billing.
-* DeepSeek Harness 0.3.0 (release candidates included).
+* DeepSeek Harness 0.3.0 or 0.4.0 (release candidates included), Node.js 24.22.3 or newer (24.x), and `pnpm` on your PATH.
 
 ## Install
 
@@ -75,8 +75,8 @@ Override the `blotato` row in your profile's `cordis.patch.yml`. A bare `id:` co
 
 ## Troubleshooting
 
-* **No Blotato tools appear.** The log shows `dsh-blotato: no Blotato API key found`. Set `BLOTATO_API_KEY` as described above and restart the profile. Until then the `blotato-mcp` row waits for the credential and the rest of dsh keeps working.
-* **The key is wrong or expired.** The `blotato-mcp` row logs a connection failure from `https://mcp.blotato.com/mcp`, with the key redacted. Create a new key in [Settings → API](https://my.blotato.com/settings/api), update the credential, and restart the profile.
+* **No Blotato tools appear.** The terminal that runs dsh shows `dsh-blotato: no Blotato API key found`. Set `BLOTATO_API_KEY` as described above and restart the profile. Until then the `blotato-mcp` row waits for the credential and the rest of dsh keeps working.
+* **The key is wrong or expired.** The Blotato tools still appear, but every call answers `Invalid API key or auth session`. Create a new key in [Settings → API](https://my.blotato.com/settings/api), update the credential, and restart the profile.
 * **The wrong Blotato account appears.** The key belongs to another Blotato account. Replace it with a key from the account you want to post from.
 
 ## Network endpoints, credentials and data

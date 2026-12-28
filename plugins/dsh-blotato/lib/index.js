@@ -53,6 +53,8 @@ export function apply(ctx, config = {}) {
         log.info?.(`dsh-blotato: ${API_KEY_REF} is configured (from ${info.source ?? 'the credential store'}); connecting to ${MCP_URL}`)
       } else {
         log.warn?.(MISSING_KEY_MESSAGE)
+        // dsh doesn't print plugin logs in the terminal, so say it there too.
+        process.stderr.write(`${MISSING_KEY_MESSAGE}\n`)
       }
     } catch (error) {
       log.warn?.(`dsh-blotato: could not check the ${API_KEY_REF} credential: ${error?.message ?? error}`)

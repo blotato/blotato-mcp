@@ -165,7 +165,7 @@ test('the manifest declares the bundle and ships every runtime file', () => {
     assert.ok(pkg.files.includes(entry), `files includes ${entry}`)
   }
   assert.equal(pkg.exports['./icon'], './icon.png')
-  assert.match(pkg.engines.dsh, /^>=0\.3\.0-rc\.\d+ <0\.4\.0-0$/)
+  assert.match(pkg.engines.dsh, /^>=0\.3\.0-rc\.\d+ <0\.5\.0-0$/)
   assert.equal(pkg.repository.directory, 'plugins/dsh-blotato')
   for (const keyword of ['dsh', 'dsh-plugin', 'deepseek-harness']) assert.ok(pkg.keywords.includes(keyword))
   const locale = JSON.parse(readFileSync(join(packageDir, 'locale', 'en.json'), 'utf8'))

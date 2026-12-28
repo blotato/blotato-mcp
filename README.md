@@ -111,7 +111,7 @@ Or add the server manually with your client's own command:
 | JetBrains Air (in IDEs) | In **Settings → AI → Air → MCP Servers**, choose **Edit MCPs**, then add `{ "mcpServers": { "blotato": { "url": "https://mcp.blotato.com/mcp" } } }`. Click **Sign in** on the **blotato** server to sign in with your Blotato account (OAuth, no API key needed). Works with the Junie agent |
 | Xcode (GitHub Copilot for Xcode) | In Copilot chat, choose **Configure MCP server → Edit Config**, then add the server to `mcp.json` with a `blotato-api-key` header. Needs a GitHub Copilot license |
 | Gemini CLI, with content skills | `gemini extensions install https://github.com/blotato/blotato-mcp`, then run `/mcp auth blotato` in a session to sign in |
-| Grok Build, with content skills | In `/plugins`, open the **Marketplace** tab and install **blotato**. Until it's listed there, clone this repository into `~/.grok/plugins/blotato`. Then open `/mcps`, select **blotato** and press `i` to sign in |
+| Grok Build, with content skills | In `/plugins`, open the **Marketplace** tab and install **blotato**. Until it's listed there, run `grok plugin install blotato/blotato-mcp --trust`. Then open `/mcps`, select **blotato** and press `i` to sign in |
 | DeepSeek Harness, with content skills | `dsh plugin --profile web add @blotato/dsh-blotato`, then set your API key as `BLOTATO_API_KEY` ([guide](plugins/dsh-blotato/README.md)) |
 | Any other MCP client | Use the server URL `https://mcp.blotato.com/mcp` |
 
