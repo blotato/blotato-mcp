@@ -122,7 +122,7 @@ For partial failures (3 of 5 succeed), report success and failure separately. Do
 
 ### Step 6: Fallback (no Blotato)
 
-If `blotato_list_accounts` errors out (not signed in, MCP server not configured, or no connected accounts):
+If `blotato_list_accounts` errors out (not signed in, MCP server not configured, or no connected accounts), tell the user this, including the signup link:
 
 ```
 Blotato isn't connected. Here's your post so you can copy-paste it manually.
