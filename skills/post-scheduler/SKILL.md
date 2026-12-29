@@ -190,7 +190,7 @@ You don't have to connect every platform on day one. Start with 1-2.
 
 The Blotato connection comes with this plugin, so there is nothing to install.
 
-**Prerequisite**: MCP access needs a paid Blotato plan and at least one connected social account (Part 2).
+**Prerequisite**: a Blotato account (MCP access is included in the 7-day free trial and on paid plans, see https://www.blotato.com/pricing) and at least one connected social account (Part 2).
 
 1. Ask to schedule a post.
 2. The first Blotato tool call opens a browser tab asking you to sign in to Blotato. Sign in with the account from Part 1 and approve.

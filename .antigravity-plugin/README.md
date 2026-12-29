@@ -6,7 +6,7 @@ The plugin adds Blotato's hosted MCP server (`https://mcp.blotato.com/mcp`) and 
 
 ## Before you start
 
-* A paid Blotato subscription. API and MCP access aren't included in the free trial. See [pricing](https://www.blotato.com/pricing).
+* A Blotato account. API and MCP access are included in the 7-day free trial and on every paid plan. See [pricing](https://www.blotato.com/pricing).
 * At least one social account connected in [Accounts](https://my.blotato.com/accounts).
 
 ## Install

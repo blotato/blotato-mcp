@@ -5,7 +5,7 @@
   "description": "Write, schedule and publish social media posts, review analytics, and manage comments and DMs across your connected accounts",
   "shortDescription": "Schedule social posts and automate DMs",
   "setup": {
-    "notice": "Requires a paid Blotato plan and at least one social account connected in Blotato. Posts, comments and DMs go to your live accounts, so review them before you approve."
+    "notice": "Requires a Blotato account (API and MCP access are included in the 7-day free trial and on paid plans: https://www.blotato.com/pricing) and at least one social account connected in Blotato. Posts, comments and DMs go to your live accounts, so review them before you approve."
   },
   "author": {
     "name": "Blotato",

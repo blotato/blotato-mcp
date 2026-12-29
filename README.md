@@ -51,10 +51,10 @@ Blotato supports all major social media platforms, such as Instagram, TikTok, Yo
 
 Check that you meet the following requirements before you set up the server:
 
-* An active Blotato subscription. API and MCP access aren't included in the free trial. See [pricing](https://www.blotato.com/pricing).
+* A Blotato account. API and MCP access are included in the 7-day free trial and on every paid plan. See [pricing](https://www.blotato.com/pricing).
 * At least one social account connected in [Accounts](https://my.blotato.com/accounts). You can connect the server first, but publishing needs a connected account.
 * Access to **the AI client of your choice**, and a browser to complete the OAuth 2.1 sign-in.
-* For clients that use an API key instead of OAuth, a key from [Settings → API](https://my.blotato.com/settings/api). Generating a key during a trial ends the trial and starts billing.
+* For clients that use an API key instead of OAuth, a key from [Settings → API](https://my.blotato.com/settings/api).
 
 ---
 
