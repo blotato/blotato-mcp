@@ -36,7 +36,7 @@ export const SKILLS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 's
 /** Message logged when no API key is configured. */
 export const MISSING_KEY_MESSAGE =
   `dsh-blotato: no Blotato API key found, so the blotato MCP server registers no tools. ` +
-  `Create a key at ${API_KEY_PAGE} (paid Blotato plan), then save it as the ${API_KEY_REF} credential, ` +
+  `Create a key at ${API_KEY_PAGE} (Blotato account, 7-day free trial then a paid plan), then save it as the ${API_KEY_REF} credential, ` +
   `set ${API_KEY_REF} in the environment that starts dsh, or add it to $DSH_HOME/.env, and restart the profile.`
 
 /**

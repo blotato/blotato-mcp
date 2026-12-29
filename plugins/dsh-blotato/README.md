@@ -6,9 +6,9 @@
 
 ## Before you start
 
-* A paid Blotato plan. API and MCP access aren't included in the free trial. See [pricing](https://www.blotato.com/pricing).
+* A Blotato account (7-day free trial, then a paid plan). API and MCP access are included in the 7-day free trial and on every paid plan. See [pricing](https://www.blotato.com/pricing).
 * At least one social account connected in [Accounts](https://my.blotato.com/accounts).
-* A Blotato API key from [Settings → API](https://my.blotato.com/settings/api). Generating a key during a trial ends the trial and starts billing.
+* A Blotato API key from [Settings → API](https://my.blotato.com/settings/api). Generating an API key doesn't end the trial.
 * DeepSeek Harness 0.3.0 or 0.4.0 (release candidates included), Node.js 24.22.3 or newer (24.x), and `pnpm` on your PATH.
 
 ## Install
