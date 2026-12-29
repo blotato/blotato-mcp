@@ -1,8 +1,8 @@
 {
   "name": "blotato",
   "displayName": "Blotato",
-  "version": "1.0.0",
-  "description": "Blotato offers social media APIs for AI agents to schedule posts, comment-to-DM automations, and analytics. Includes content skills to build a brand brief, write viral hooks and posts, grade and repurpose them, and schedule them.",
+  "version": "1.0.2",
+  "description": "Blotato offers social media APIs for AI agents to schedule posts, comment-to-DM automations, unlimited whitelabeling, AI images and videos, and analytics. Includes content skills to build a brand brief, write viral hooks and posts, grade and repurpose them, and schedule them.",
   "author": {
     "name": "Blotato",
     "email": "support@blotato.com"
