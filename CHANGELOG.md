@@ -7,9 +7,11 @@ All notable changes to this project are listed here. Versions match the
 ## [Unreleased]
 
 - Added the Devin plugin manifest.
+- Added the Antigravity plugin manifest.
 - The skills bundle is now released under the fixed `skills` tag.
 - Moved the Kiro and Hermes install steps to the help docs.
 - Documented the skills.sh install command, the Devin help guide, and JetBrains AI Assistant and Air setup.
+- API and MCP access are now documented as included in the 7-day free trial and on every paid plan, in the README, the Antigravity and Devin plugins and the skills.
 
 ## [1.0.2] - 2026-12-19
 
