@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "name": "blotato",
+  "version": "1.0.2",
+  "displayName": "Blotato",
+  "description": "Blotato offers social media APIs for AI agents to schedule posts, comment-to-DM automations, unlimited whitelabeling, AI images and videos, and analytics. Includes content skills to build a brand brief, write viral hooks and posts, grade and repurpose them, and schedule them.",
+  "author": "Blotato",
+  "icon": "images/blotato-logo.png",
+  "category": "Business",
+  "exampleQueries": [
+    "Post \"Come check out our new product line! Comment PRODUCT to get our latest catalog.\" to my Facebook, Instagram, and TikTok tomorrow at 8am.",
+    "Create a DM automation that sends LINK when a user comments WORD on any of my Instagram posts.",
+    "Show me my top 5 posts by views from the last 30 days, with likes and comments for each, and tell me what they have in common."
+  ],
+  "apps": ["blotato.app.json"],
+  "mcpServers": [],
+  "skills": [
+    "skills/automate-facebook/SKILL.md",
+    "skills/automate-instagram/SKILL.md",
+    "skills/automate-linkedin/SKILL.md",
+    "skills/automate-twitter/SKILL.md",
+    "skills/automate-youtube/SKILL.md",
+    "skills/brand-brief/SKILL.md",
+    "skills/content-coach/SKILL.md",
+    "skills/post-grader/SKILL.md",
+    "skills/post-scheduler/SKILL.md",
+    "skills/post-writer/SKILL.md",
+    "skills/repurpose/SKILL.md",
+    "skills/viral-hooks/SKILL.md"
+  ]
+}

@@ -350,6 +350,7 @@ The server itself runs as a hosted service at `mcp.blotato.com` and isn't part o
 | [`.devin-plugin/`](.devin-plugin/) | Devin plugin manifest |
 | [`.antigravity-plugin/`](.antigravity-plugin/) | Antigravity plugin manifest and setup notes |
 | [`mcp_config.json`](mcp_config.json) | MCP server config for Antigravity |
+| [`.minimax-plugin/`](.minimax-plugin/) and [`blotato.app.json`](blotato.app.json) | MiniMax Code plugin manifest and its Connector reference |
 | [`skills/`](skills/) | Content skills for writing, grading, and scheduling posts |
 | [`images/`](images/) | Blotato brand assets |
 
