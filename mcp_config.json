@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "blotato": {
+      "serverUrl": "https://mcp.blotato.com/mcp",
+      "headers": {
+        "x-blotato-client": "antigravity"
+      }
+    }
+  }
+}

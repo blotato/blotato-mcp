@@ -51,10 +51,10 @@ Blotato supports all major social media platforms, such as Instagram, TikTok, Yo
 
 Check that you meet the following requirements before you set up the server:
 
-* An active Blotato subscription. API and MCP access aren't included in the free trial. See [pricing](https://www.blotato.com/pricing).
+* A Blotato account. API and MCP access are included in the 7-day free trial and on every paid plan. See [pricing](https://www.blotato.com/pricing).
 * At least one social account connected in [Accounts](https://my.blotato.com/accounts). You can connect the server first, but publishing needs a connected account.
 * Access to **the AI client of your choice**, and a browser to complete the OAuth 2.1 sign-in.
-* For clients that use an API key instead of OAuth, a key from [Settings → API](https://my.blotato.com/settings/api). Generating a key during a trial ends the trial and starts billing.
+* For clients that use an API key instead of OAuth, a key from [Settings → API](https://my.blotato.com/settings/api).
 
 ---
 
@@ -105,9 +105,11 @@ Or add the server manually with your client's own command:
 | Kiro | In **Powers → Add Custom Power → Import power from a repository URL**, paste `https://github.com/blotato/blotato-mcp` to get the MCP server and content skills together ([guide](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#kiro)) |
 | Hermes Agent | `hermes plugins install blotato/blotato-mcp`, then `hermes plugins enable blotato` and `hermes mcp login blotato`, for the server and content skills ([guide](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#hermes)) |
 | Devin CLI | `devin plugins install blotato/blotato-mcp`, then `devin mcp login blotato`, for the server and content skills ([guide](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#devin)) |
+| Antigravity CLI | `agy plugin install https://github.com/blotato/blotato-mcp`, then run `/mcp` and choose **Authenticate** on **blotato**, for the server and content skills ([guide](.antigravity-plugin/README.md)) |
 | Cursor | Add the server to `~/.cursor/mcp.json` with a `blotato-api-key` header ([guide](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#cursor)) |
 | VS Code | Add the server to `.vscode/mcp.json` with a `blotato-api-key` header ([guide](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#vs-code)) |
-| JetBrains IDEs (AI Assistant) | In **Settings → Tools → AI Assistant → Model Context Protocol (MCP)**, choose **Add**, then paste a config with the URL `https://mcp.blotato.com/mcp` and a `blotato-api-key` header |
+| JetBrains IDEs (AI Assistant) | In **Settings → Tools → AI Assistant → Model Context Protocol (MCP)**, choose **Add**, then paste `{ "mcpServers": { "blotato": { "url": "https://mcp.blotato.com/mcp", "headers": { "blotato-api-key": "YOUR_API_KEY" } } } }`. Works in AI Chat's Chat mode. JetBrains says AI Assistant is no longer supported after January 8, 2027, as it moves to Air |
+| JetBrains Air (in IDEs) | In **Settings → AI → Air → MCP Servers**, choose **Edit MCPs**, then add `{ "mcpServers": { "blotato": { "url": "https://mcp.blotato.com/mcp" } } }`. Click **Sign in** on the **blotato** server to sign in with your Blotato account (OAuth, no API key needed). Works with the Junie agent |
 | Xcode (GitHub Copilot for Xcode) | In Copilot chat, choose **Configure MCP server → Edit Config**, then add the server to `mcp.json` with a `blotato-api-key` header. Needs a GitHub Copilot license |
 | Any other MCP client | Use the server URL `https://mcp.blotato.com/mcp` |
 
@@ -346,6 +348,8 @@ The server itself runs as a hosted service at `mcp.blotato.com` and isn't part o
 | [`.mcp.json`](.mcp.json) | Native MCP config for clients such as Claude Code |
 | [`.claude-plugin/`](.claude-plugin/) | Claude Code plugin and marketplace manifests |
 | [`.devin-plugin/`](.devin-plugin/) | Devin plugin manifest |
+| [`.antigravity-plugin/`](.antigravity-plugin/) | Antigravity plugin manifest and setup notes |
+| [`mcp_config.json`](mcp_config.json) | MCP server config for Antigravity |
 | [`.minimax-plugin/`](.minimax-plugin/) and [`blotato.app.json`](blotato.app.json) | MiniMax Code plugin manifest and its Connector reference |
 | [`skills/`](skills/) | Content skills for writing, grading, and scheduling posts |
 | [`images/`](images/) | Blotato brand assets |
