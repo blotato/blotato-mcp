@@ -1,0 +1,119 @@
+name: Gemini CLI extension
+
+# `gemini extensions install https://github.com/blotato/blotato-mcp` downloads the Latest release,
+# and `gemini extensions update` compares that release's tag with the one installed. So each
+# extension version gets its own release, `gemini-v<version>`, marked Latest. To ship a change to
+# Gemini CLI users, bump `version` in gemini-extension.json. The `skills` release (skills.yml)
+# is never marked Latest and is read by its fixed tag, so the two don't collide.
+
+on:
+  pull_request:
+    paths:
+      - gemini-extension.json
+      - GEMINI.md
+      - skills/**
+      - .github/workflows/gemini-extension.yml
+  push:
+    branches: [main]
+    paths:
+      - gemini-extension.json
+      - GEMINI.md
+      - skills/**
+      - .github/workflows/gemini-extension.yml
+  workflow_dispatch:
+
+concurrency:
+  group: gemini-extension-${{ github.ref }}
+
+permissions: {}
+
+jobs:
+  build:
+    name: Check and pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.manifest.outputs.version }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Read the manifest
+        id: manifest
+        run: |
+          version=$(jq -er .version gemini-extension.json)
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error file=gemini-extension.json::version must look like 1.2.3, not $version"
+            exit 1
+          fi
+          test "$(jq -r .name gemini-extension.json)" = blotato
+          test -f "$(jq -r .contextFileName gemini-extension.json)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      # A change that Gemini CLI users should get needs a new version. Warn, don't fail:
+      # some changes (a skill typo, say) can wait for the next release.
+      - name: Remind to bump the version
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          before=$(git show "$BASE:gemini-extension.json" 2> /dev/null | jq -r .version || echo none)
+          if ! git diff --quiet "$BASE" HEAD -- gemini-extension.json GEMINI.md skills &&
+            [ "$before" = "${{ steps.manifest.outputs.version }}" ]; then
+            echo "::warning file=gemini-extension.json::The extension changed but version is still $before. Gemini CLI users get the change only after a version bump."
+          fi
+
+      # One archive with no platform in its name: Gemini CLI uses it on every platform,
+      # because it is the release's only asset.
+      - name: Pack the extension
+        run: git archive --format=tar.gz --output=blotato.tar.gz HEAD gemini-extension.json GEMINI.md skills README.md LICENSE
+
+      - name: Keep archive for publish
+        uses: actions/upload-artifact@v7
+        with:
+          name: gemini-extension
+          path: blotato.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish release
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: gemini-v${{ needs.build.outputs.version }}
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - name: Check for an existing release
+        id: guard
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "::notice::$TAG is already released. Bump version in gemini-extension.json to publish a new one."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Get archive from build job
+        if: steps.guard.outputs.skip != 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: gemini-extension
+
+      - name: Publish the release
+        if: steps.guard.outputs.skip != 'true'
+        run: |
+          gh release create "$TAG" blotato.tar.gz \
+            --target "$GITHUB_SHA" \
+            --title "Gemini CLI extension $VERSION" \
+            --notes "Install with \`gemini extensions install https://github.com/blotato/blotato-mcp\`, or update with \`gemini extensions update blotato\`." \
+            --latest

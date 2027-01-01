@@ -1,0 +1,46 @@
+name: DeepSeek Harness plugin
+
+on:
+  pull_request:
+    paths:
+      - skills/**
+      - plugins/dsh-blotato/**
+      - .github/workflows/dsh-plugin.yml
+  push:
+    branches: [main]
+    paths:
+      - skills/**
+      - plugins/dsh-blotato/**
+      - .github/workflows/dsh-plugin.yml
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: plugins/dsh-blotato
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup nodejs
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      # Also fails when plugins/dsh-blotato/skills is out of date with skills/.
+      - name: Run tests
+        run: npm test
+
+      - name: Check the package contents
+        run: npm pack --dry-run

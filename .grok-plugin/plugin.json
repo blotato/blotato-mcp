@@ -1,0 +1,41 @@
+{
+  "name": "blotato",
+  "version": "1.0.0",
+  "description": "Blotato offers social media APIs for AI agents, helping businesses and agencies with scheduling posts, comment-to-DM automations, messaging, comments, and analytics. Use Blotato to grow your business, automate marketing, sell smarter by turning engagement into sales, and save 20+ hours per week. Easily post content across all platforms, respond to comments and messages, set up DM automations to send LINK when someone comments WORD, and track analytics to see what's working. Blotato supports all major social media platforms, such as Instagram, TikTok, YouTube, and 20+ other platforms - including support for stories and trial reels. Blotato is designed to work with all AI agents, plus unlimited whitelabeling for agencies. Includes content skills to build a brand brief, write viral hooks and posts, grade and repurpose them, and schedule them.",
+  "author": {
+    "name": "Blotato",
+    "email": "support@blotato.com",
+    "url": "https://www.blotato.com"
+  },
+  "homepage": "https://help.blotato.com/start-with-an-ai-agent/mcp/setup",
+  "repository": "https://github.com/blotato/blotato-mcp",
+  "license": "MIT",
+  "keywords": [
+    "blotato",
+    "blotato mcp",
+    "blotato schedule",
+    "blotato post",
+    "blotato dm automation",
+    "blotato social media scheduler",
+    "blotato social media api",
+    "blotato comment to dm",
+    "blotato social media mcp",
+    "blotato marketing",
+    "blotato instagram",
+    "blotato instagram dm automation",
+    "blotato facebook",
+    "blotato facebook dm automation",
+    "blotato tiktok",
+    "blotato linkedin",
+    "blotato youtube"
+  ],
+  "mcpServers": {
+    "blotato": {
+      "type": "http",
+      "url": "https://mcp.blotato.com/mcp",
+      "headers": {
+        "x-blotato-client": "grok-build"
+      }
+    }
+  }
+}
