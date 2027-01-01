@@ -1,0 +1,32 @@
+{
+  "repo_notes": [
+    {
+      "content": "The Blotato MCP server is a hosted service at https://mcp.blotato.com/mcp. This repository has no server code: it holds the server's public-facing pieces (the MCP Registry entry, plugin manifests, client configs and content skills). Clients connect to the hosted server over Streamable HTTP and sign in with OAuth 2.1 or a Blotato API key in the blotato-api-key header."
+    },
+    {
+      "content": "Tool names come from two sources: the Tools section of README.md, and the help center tools page at https://help.blotato.com/start-with-an-ai-agent/mcp/tools. Use only these names; don't invent or rename tools. The server has these 36 tools: blotato_get_user, blotato_list_accounts, blotato_list_pinterest_boards, blotato_get_credits, blotato_create_post, blotato_get_post_status, blotato_list_posts, blotato_list_schedules, blotato_get_schedule, blotato_update_schedule, blotato_delete_schedule, blotato_list_top_posts, blotato_get_post_analytics, blotato_list_comments, blotato_get_comment, blotato_post_comment, blotato_list_conversations, blotato_get_conversation, blotato_list_messages, blotato_get_message, blotato_send_message, blotato_create_automation, blotato_list_automations, blotato_update_automation, blotato_update_automation_trigger, blotato_delete_automation, blotato_list_automation_runs, blotato_list_automation_logs, blotato_get_automation_analytics, blotato_create_source, blotato_get_source_status, blotato_list_design_templates, blotato_create_design, blotato_get_design_status, blotato_create_presigned_upload_url, blotato_upload_media."
+    }
+  ],
+  "pages": [
+    {
+      "title": "Overview",
+      "purpose": "What the Blotato MCP server does, that it is hosted at https://mcp.blotato.com/mcp, and that this repository holds its public-facing pieces rather than server code."
+    },
+    {
+      "title": "Connecting and sign-in",
+      "purpose": "How to connect MCP clients to the hosted server, and the two sign-in options (OAuth 2.1, or a Blotato API key in the blotato-api-key header), from the README's Quick start and How it works sections."
+    },
+    {
+      "title": "Tools reference",
+      "purpose": "The server's 36 tools by group, with names and descriptions exactly as in the README's Tools section, linking to the help center tools page for parameters."
+    },
+    {
+      "title": "Content skills",
+      "purpose": "The content skills in skills/ for writing, grading and scheduling posts, and how they're bundled and installed."
+    },
+    {
+      "title": "Repository contents",
+      "purpose": "What each file and folder in this repository is for: server.json, plugin manifests, client configs, skills and images, as in the README's Repository contents section."
+    }
+  ]
+}

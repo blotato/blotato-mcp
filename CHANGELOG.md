@@ -13,6 +13,7 @@ All notable changes to this project are listed here. Versions match the
 - Moved the Kiro and Hermes install steps to the help docs.
 - Documented the skills.sh install command, the Devin help guide, and JetBrains AI Assistant and Air setup.
 - API and MCP access are now documented as included in the 7-day free trial and on every paid plan, in the README, the Antigravity and Devin plugins and the skills.
+- Added `.devin/wiki.json` to steer the DeepWiki page, with the 36 tool names from the README, and the DeepWiki badge.
 
 ## [1.0.2] - 2026-12-19
 

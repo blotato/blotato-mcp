@@ -14,6 +14,7 @@
 <p align="center">
   <a href="https://github.com/blotato/blotato-mcp"><img src="https://img.shields.io/badge/Official-Blotato-6D28D9" alt="Official Blotato Server"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue" alt="License: MIT"></a>
+  <a href="https://deepwiki.com/blotato/blotato-mcp"><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki"></a>
 </p>
 
 <!-- Line 2 · Protocol & access -->
