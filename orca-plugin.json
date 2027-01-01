@@ -5,7 +5,7 @@
   "id": "blotato",
   "name": "Blotato",
   "version": "1.0.2",
-  "description": "Blotato offers social media APIs for AI agents to schedule posts, comment-to-DM automations, unlimited whitelabeling, AI images and videos, and analytics. The plugin is free and connects to your own Blotato account (7-day free trial, then a paid plan).",
+  "description": "Blotato offers social media APIs for AI agents to schedule posts, set up comment-to-DM automations, and track analytics. The plugin is free and connects to your own Blotato account (7-day free trial, then a paid plan).",
   "author": {
     "name": "Blotato",
     "url": "https://www.blotato.com"
