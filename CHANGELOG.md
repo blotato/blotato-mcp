@@ -8,6 +8,7 @@ All notable changes to this project are listed here. Versions match the
 
 - Added the Devin plugin manifest.
 - Added the Antigravity plugin manifest.
+- Added the Orca plugin manifest.
 - The skills bundle is now released under the fixed `skills` tag.
 - Moved the Kiro and Hermes install steps to the help docs.
 - Documented the skills.sh install command, the Devin help guide, and JetBrains AI Assistant and Air setup.

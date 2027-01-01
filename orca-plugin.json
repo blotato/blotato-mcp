@@ -1,0 +1,28 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "execution": "declarative",
+  "id": "blotato",
+  "name": "Blotato",
+  "version": "1.0.2",
+  "description": "Blotato offers social media APIs for AI agents to schedule posts, comment-to-DM automations, unlimited whitelabeling, AI images and videos, and analytics. The plugin is free and connects to your own Blotato account (7-day free trial, then a paid plan).",
+  "author": {
+    "name": "Blotato",
+    "url": "https://www.blotato.com"
+  },
+  "homepage": "https://help.blotato.com/start-with-an-ai-agent/mcp/setup",
+  "repository": "https://github.com/blotato/blotato-mcp",
+  "license": "MIT",
+  "icon": "images/blotato-icon.png",
+  "engines": {
+    "orca": ">=1.4.276"
+  },
+  "contributes": {
+    "mcpServers": [
+      {
+        "name": "blotato",
+        "url": "https://mcp.blotato.com/mcp"
+      }
+    ]
+  }
+}
